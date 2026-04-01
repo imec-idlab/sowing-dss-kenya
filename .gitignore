@@ -1,0 +1,24 @@
+# Large data files (download from Zenodo)
+weather_pipeline/data/era5_processed/*.csv
+*.nc
+*.h5
+
+# APSIM output files
+*.db
+*.out
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# SQLite database files
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
