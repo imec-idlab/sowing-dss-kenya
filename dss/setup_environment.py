@@ -125,7 +125,7 @@ def init_databases():
     # Initialize with start date
     cursor.execute("SELECT COUNT(*) FROM simulation_state")
     if cursor.fetchone()[0] == 0:
-        cursor.execute("INSERT INTO simulation_state (id, current_date) VALUES (1, '2023-01-01')")
+        cursor.execute("INSERT INTO simulation_state (id, [current_date]) VALUES (1, '2023-01-01')")
         print("Initialized simulation state with start date: 2023-01-01")
     
     conn.commit()

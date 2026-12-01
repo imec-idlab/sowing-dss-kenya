@@ -1,32 +1,57 @@
 # config.py
+#
+# All machine-specific values come from environment variables (or a local .env
+# file next to this script).  Nothing secret is stored in this file.
 
-import os
 import os
 import logging
 
-# Define BASE_DIR for it4
-BASE_DIR = "/home/konyango/apsim_project/it4"
+BASE_DIR = os.environ.get('SOWING_BASE_DIR', os.path.dirname(os.path.abspath(__file__)))
+
+
+def _load_dotenv(path):
+    """Minimal .env loader (KEY=VALUE lines) so no extra dependency is needed."""
+    if os.path.exists(path):
+        with open(path) as fh:
+            for line in fh:
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    k, v = line.split('=', 1)
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv(os.path.join(BASE_DIR, '.env'))
+
+
+def _env_path(name, default):
+    value = os.environ.get(name, default)
+    return value if os.path.isabs(value) else os.path.join(BASE_DIR, value)
+
+
+PATHS = {
+    'base_dir': BASE_DIR,
+    'data_dir': os.path.join(BASE_DIR, "data"),
+    'logs_dir': os.path.join(BASE_DIR, "logs"),
+    'databases_dir': os.path.join(BASE_DIR, "databases"),
+    'apsim_files_dir': os.path.join(BASE_DIR, "apsim_files"),
+    # APSIM working directory (met files, .apsimx files and APSIM output .db files)
+    'scenarios_dir': _env_path('SOWING_SCENARIOS_DIR', 'scenarios'),
+    'generated_met_dir': _env_path('SOWING_SCENARIOS_DIR', 'scenarios'),
+    # Folder holding the APSIM base template (maize_base.apsimx)
+    'base_files_dir': _env_path('SOWING_BASE_FILES_DIR', 'apsim_files'),
+}
+
+os.makedirs(PATHS['logs_dir'], exist_ok=True)
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler(os.path.join(BASE_DIR, "logs", "simulation.log")),
+        logging.FileHandler(os.path.join(PATHS['logs_dir'], "simulation.log")),
         logging.StreamHandler()
     ]
 )
-
-PATHS = {
-    'base_dir': BASE_DIR,
-    'data_dir': os.path.join(BASE_DIR, "data"),
-    'logs_dir': os.path.join(BASE_DIR, "logs"), 
-    'databases_dir': os.path.join(BASE_DIR, "databases"),
-    'apsim_files_dir': os.path.join(BASE_DIR, "apsim_files"),
-    'generated_met_dir': "/home/konyango/apsim_project/scenarios14",
-    'base_files_dir': "/home/konyango/apsim_project/base_files14",
-    'scenarios_dir': "/home/konyango/apsim_project/scenarios14"
-}
 
 DB_PATHS = {
     'triggers_db': os.path.join(PATHS['databases_dir'], 'triggers.db'),
@@ -34,8 +59,8 @@ DB_PATHS = {
 }
 
 WEATHER_PATHS = {
-    'actual': os.path.join(PATHS['data_dir'], 'weather_actual.csv'),
-    'forecast': os.path.join(PATHS['data_dir'], 'weather_forecast.csv')
+    'actual': _env_path('SOWING_WEATHER_ACTUAL', 'data/weather_actual.csv'),
+    'forecast': _env_path('SOWING_WEATHER_FORECAST', 'data/weather_forecast.csv'),
 }
 
 APSIM_CONFIG = {
@@ -45,44 +70,73 @@ APSIM_CONFIG = {
     'generated_met_dir': PATHS['generated_met_dir']
 }
 
+# Africa's Talking.  SMS_MODE=live sends real messages; SMS_MODE=simulate (default)
+# only logs them and marks them as processed, which is what batch experiments use.
 SMS_CONFIG = {
-    'username': 'sandbox',
-    'api_key': 'REDACTED',
-    'test_phone': 'REDACTED',
+    'mode': os.environ.get('SMS_MODE', 'simulate').lower(),
+    'username': os.environ.get('AT_USERNAME', 'sandbox'),
+    'api_key': os.environ.get('AT_API_KEY', ''),
+    'test_phone': os.environ.get('AT_PHONE', ''),
     'max_retries': 3,
     'retry_delay': 2
 }
 
 SIMULATION_CONFIG = {
-    'time_scale': 10,
-    'start_date': '2023-01-01',
-    'end_date': '2024-12-31',
-    'forecast_window': 3,
-    'retrigger_window': 5,
-    'phenology_check_interval': 3
+    'time_scale': 10,                      # seconds per simulated day in real-time mode
+    'start_date': os.environ.get('SIM_START_DATE', '2023-01-01'),
+    'end_date': os.environ.get('SIM_END_DATE', '2024-12-31'),
+    # 'hybrid' = multi-day rainfall envelopes (paper method)
+    # 'daily'  = single-threshold daily rule (paper baseline)
+    'trigger_strategy': os.environ.get('TRIGGER_STRATEGY', 'hybrid').lower(),
+    # Only one open sowing recommendation at a time (no new alert while another
+    # alert is pending verification or a crop is growing).  Applied to both strategies.
+    'one_active_alert': os.environ.get('ONE_ACTIVE_ALERT', '1') == '1',
+    # Forecast bias correction for both strategies: 'none', 'static:K' or 'rolling:N'
+    'forecast_bias': os.environ.get('FORECAST_BIAS', 'none'),
+    # Planting windows for both strategies, e.g. "02-15:04-30,09-01:11-30" (MM-DD:MM-DD,...).
+    # Sowing dates outside every window are ignored. Empty = no restriction (default).
+    'planting_windows': os.environ.get('PLANTING_WINDOWS', ''),
+    # Last day on which new sowing alerts may be issued (simulation can continue so crops finish).
+    'alert_end_date': os.environ.get('ALERT_END_DATE', ''),
+    # Site location written to the APSIM weather files (Siaya node, South Alego)
+    'site_latitude': float(os.environ.get('SITE_LAT', '0.0187')),
+    'site_longitude': float(os.environ.get('SITE_LON', '34.3238')),
+    'hybrid_lookahead_days': 5,            # forecast days scanned for the primary envelopes
+    'daily_lookahead_days': 3,             # forecast days scanned by the daily rule
+    'phenology_check_interval': 3,
+    'max_crop_days': 150,                  # safety net: free the field if no harvest is detected
+    'apsim_spinup_days': 90,               # APSIM starts this many days before sowing (soil water history)
+    'emergence_deadline_days': 21,         # no emergence by then = crop failure (false onset)
+    'min_harvest_t_ha': 1.0,               # harvest below this yield counts as a failed season
 }
 
 # Complete phenology stages mapping
+# APSIM Next Gen maize phenology: integer part of [Maize].Phenology.Stage
 PHENOLOGY_STAGES = {
-    0: 'Sowing',
-    1: 'Germination', 
-    2: 'Emergence',
-    3: 'Vegetative',
-    4: 'FloralInitiation',
-    5: 'FlagLeaf',
-    6: 'Flowering',
-    7: 'StartGrainFill',
-    8: 'EndGrainFill',
-    9: 'Maturity',
-    10: 'HarvestRipe'
+    0: 'NotSown',
+    1: 'Sowing',
+    2: 'Germination',
+    3: 'Emergence',
+    4: 'EndJuvenile',
+    5: 'FloralInitiation',
+    6: 'FlagLeaf',
+    7: 'Flowering',
+    8: 'StartGrainFill',
+    9: 'EndGrainFill',
+    10: 'Maturity',
+    11: 'HarvestRipe'
 }
 
-# SMS message templates for the new trigger conditions
 SMS_TEMPLATES = {
-    '32-34mm_2days': "Favorable sowing conditions expected in 2 days, prepare to sow on: {date}",
-    '30-45mm_3days': "Favorable sowing conditions expected in 3 days, prepare to sow on: {date}",
-    '40-52mm_4days': "Favorable sowing conditions expected in 1 day, prepare to sow on: {date}",
-    '25-35mm_5days': "Favorable sowing conditions expected in 2 days, prepare to sow on: {date}",
+    # hybrid
+    '32-34mm_2days': "Favorable sowing conditions expected, prepare to sow on: {date}",
+    '30-45mm_3days': "Favorable sowing conditions expected, prepare to sow on: {date}",
+    '40-52mm_4days': "New opportunity: favorable sowing conditions expected, prepare to sow on: {date}",
+    '25-35mm_5days': "New opportunity: favorable sowing conditions expected, prepare to sow on: {date}",
+    # daily baseline
+    '18mm_2days': "Favorable sowing conditions expected, prepare to sow on: {date}",
+    '10mm_3days': "Favorable sowing conditions expected, prepare to sow on: {date}",
+    '5mm_5days': "Favorable sowing conditions expected, prepare to sow on: {date}",
     'sowing_confirmation': "Congratulations you can start sowing today.",
-    'verification_failed': "DO NOT SOW TODAY - {date}. Rain conditions not met. Looking for new sowing date."
+    'verification_failed': "DO NOT SOW TODAY - {date}. Rain conditions not met. Looking for new sowing date.",
 }

@@ -17,6 +17,8 @@ class SimulationController:
         self.setup_databases()
         self.force_reset_simulation_state()
         self.current_sim_date = None
+        self.sim_start = datetime.strptime(SIMULATION_CONFIG['start_date'], '%Y-%m-%d').date()
+        self.sim_end = datetime.strptime(SIMULATION_CONFIG['end_date'], '%Y-%m-%d').date()
         self.simulation_speed = SIMULATION_CONFIG['time_scale']
     
     def setup_directories(self):
@@ -129,17 +131,27 @@ class SimulationController:
                 )
             """)
             
+            # Columns added after iteration 4 (verification outcome + strategy)
+            cursor.execute("PRAGMA table_info(sowing_alerts)")
+            existing = {row[1] for row in cursor.fetchall()}
+            for col, coltype in [('event_sim_date', 'TEXT'), ('stage', 'TEXT'), ('strategy', 'TEXT'),
+                                 ('failure_reason', 'TEXT'), ('observed_rain', 'REAL')]:
+                if col not in existing:
+                    cursor.execute(f"ALTER TABLE sowing_alerts ADD COLUMN {col} {coltype}")
+            
             conn.commit()
         
         logger.info("Databases setup completed")
     
     def force_reset_simulation_state(self):
-        """Reset simulation state to 2023-01-01"""
+        """Reset the run: clear all alerts, APSIM outputs and APSIM working files"""
+        start = SIMULATION_CONFIG['start_date']
         with self.get_db_connection() as conn:
             cursor = conn.cursor()
             
             cursor.execute("DELETE FROM simulation_state")
-            cursor.execute("INSERT INTO simulation_state (id, current_date) VALUES (1, '2023-01-01')")
+            cursor.execute("INSERT INTO simulation_state (id, [current_date]) VALUES (1, ?)", (start,))
+            cursor.execute("DELETE FROM sqlite_sequence")
             
             cursor.execute("DELETE FROM sowing_alerts")
             cursor.execute("DELETE FROM phenology_stages")
@@ -149,14 +161,23 @@ class SimulationController:
             
             conn.commit()
         
-        logger.info("Simulation state reset to 2023-01-01")
+        # APSIM outputs from a previous run would otherwise be mixed into this one
+        if os.path.exists(DB_PATHS['apsim_outputs_db']):
+            os.remove(DB_PATHS['apsim_outputs_db'])
+        scen = PATHS['scenarios_dir']
+        if os.path.isdir(scen):
+            for name in os.listdir(scen):
+                if name.startswith(('alert_', 'phenology_check_')) and name.endswith(('.met', '.apsimx', '.db', '.db-shm', '.db-wal', '.csv')):
+                    os.remove(os.path.join(scen, name))
+        
+        logger.info(f"Simulation state reset to {start}")
     
     def load_simulation_state(self):
         """Load simulation state"""
         try:
             with self.get_db_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT current_date FROM simulation_state WHERE id = 1")
+                cursor.execute("SELECT [current_date] FROM simulation_state WHERE id = 1")
                 result = cursor.fetchone()
             
             if result:
@@ -164,8 +185,8 @@ class SimulationController:
                 
                 try:
                     loaded_date = datetime.strptime(loaded_date_str, '%Y-%m-%d').date()
-                    valid_start = datetime(2023, 1, 1).date()
-                    valid_end = datetime(2024, 12, 31).date()
+                    valid_start = self.sim_start
+                    valid_end = self.sim_end
                     
                     if loaded_date < valid_start or loaded_date > valid_end:
                         logger.warning(f"Date {loaded_date} outside range, resetting")
@@ -177,16 +198,16 @@ class SimulationController:
                         
                 except ValueError as e:
                     logger.error(f"Invalid date format: {e}, resetting")
-                    self.current_sim_date = datetime(2023, 1, 1).date()
+                    self.current_sim_date = self.sim_start
                     self.save_simulation_state()
             else:
-                self.current_sim_date = datetime(2023, 1, 1).date()
+                self.current_sim_date = self.sim_start
                 self.save_simulation_state()
                 logger.info("Starting from 2023-01-01")
                 
         except Exception as e:
             logger.error(f"Error loading state: {e}")
-            self.current_sim_date = datetime(2023, 1, 1).date()
+            self.current_sim_date = self.sim_start
             self.save_simulation_state()
     
     def save_simulation_state(self):
@@ -198,7 +219,7 @@ class SimulationController:
             cursor = conn.cursor()
             cursor.execute("""
                 UPDATE simulation_state 
-                SET current_date = ?, last_updated = CURRENT_TIMESTAMP 
+                SET [current_date] = ?, last_updated = CURRENT_TIMESTAMP 
                 WHERE id = 1
             """, (self.current_sim_date.strftime('%Y-%m-%d'),))
             conn.commit()
@@ -208,8 +229,9 @@ class SimulationController:
         if not self.current_sim_date:
             return False
             
-        if self.current_sim_date.year >= 2024 and self.current_sim_date.month >= 12 and self.current_sim_date.day >= 31:
-            logger.info("Simulation completed - reached end of 2024")
+        if self.current_sim_date >= self.sim_end:
+            logger.info(f"Simulation completed - reached {self.sim_end}")
+            logger.info("FULL RUN COMPLETE")
             return False
         
         self.current_sim_date += timedelta(days=1)
@@ -254,6 +276,7 @@ class SimulationController:
             decision_engine.check_verifications_due(self.current_sim_date)
             decision_engine.check_phenology_updates(self.current_sim_date)
             decision_engine.check_crop_failures(self.current_sim_date)
+            decision_engine.check_active_simulations(self.current_sim_date)
         
             # Process SMS
             self.process_pending_sms()
@@ -279,14 +302,14 @@ class SimulationController:
         logger.info("Starting Farmer Recommendation System - Iteration 4")
         self.load_simulation_state()
         
-        if self.current_sim_date.year != 2023 or self.current_sim_date.month != 1 or self.current_sim_date.day != 1:
+        if self.current_sim_date != self.sim_start:
             logger.error(f"Wrong start date: {self.current_sim_date}. Forcing reset...")
             self.force_reset_simulation_state()
             self.load_simulation_state()
         
         logger.info(f"Starting simulation from: {self.current_sim_date}")
         
-        schedule.every(10).seconds.do(self.simulation_tick)
+        schedule.every(self.simulation_speed).seconds.do(self.simulation_tick)
         self.simulation_tick()
         
         while True:
@@ -300,6 +323,13 @@ class SimulationController:
                 logger.error(f"Error in main loop: {e}")
                 time.sleep(10)
     
+    def run_to_completion(self):
+        """Batch mode: run every simulated day back-to-back (no real-time delay)"""
+        logger.info(f"Batch run {self.sim_start}..{self.sim_end}, strategy={SIMULATION_CONFIG['trigger_strategy']}")
+        self.load_simulation_state()
+        while self.run_daily_simulation():
+            pass
+
     def simulation_tick(self):
         """Run one simulation day"""
         try:

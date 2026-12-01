@@ -1,0 +1,10 @@
+{
+  "method": "LOCI pooled over leads 0-4",
+  "fitted_on": [
+    "2025-09-12",
+    "2025-10-26"
+  ],
+  "n_days": 31,
+  "rain_threshold": 5.396774193548389,
+  "rain_scale": 1.9086715488330719
+}

@@ -1,0 +1,584 @@
+{
+ "runs": {
+  "main_hybrid": {
+   "issued": 14,
+   "initial": 10,
+   "reanalysis": 4,
+   "cancelled": 10,
+   "cancel_below": 7,
+   "cancel_above": 3,
+   "superseded": 0,
+   "sown": 4,
+   "seasons_sown": 4,
+   "good": 4,
+   "poor": 0,
+   "failed": 0,
+   "growing": 0,
+   "episodes": 10,
+   "episodes_sown": 4,
+   "alert_to_sow_pct": 28.6,
+   "sow_to_harvest_pct": 100.0,
+   "alert_to_harvest_pct": 28.6,
+   "cancel_pct": 71.4,
+   "mean_yield": 4.67,
+   "notice_mean": 3.2,
+   "notice_min": 1,
+   "notice_max": 5,
+   "sown_from_initial": 1,
+   "sowings": [
+    {
+     "alert": 1,
+     "rule": "30-45mm_3days",
+     "stage": "primary",
+     "sow": "2024-03-01",
+     "obs": 31.2,
+     "harvest": "2024-06-02",
+     "yield": 3.58,
+     "failure": null
+    },
+    {
+     "alert": 9,
+     "rule": "25-35mm_5days",
+     "stage": "fallback",
+     "sow": "2024-11-10",
+     "obs": 27.1,
+     "harvest": "2025-02-17",
+     "yield": 5.18,
+     "failure": null
+    },
+    {
+     "alert": 11,
+     "rule": "40-52mm_4days",
+     "stage": "fallback",
+     "sow": "2025-03-12",
+     "obs": 51.9,
+     "harvest": "2025-06-22",
+     "yield": 4.62,
+     "failure": null
+    },
+    {
+     "alert": 14,
+     "rule": "25-35mm_5days",
+     "stage": "fallback",
+     "sow": "2025-10-29",
+     "obs": 33.7,
+     "harvest": "2026-02-02",
+     "yield": 5.31,
+     "failure": null
+    }
+   ]
+  },
+  "main_daily": {
+   "issued": 10,
+   "initial": 10,
+   "reanalysis": 0,
+   "cancelled": 6,
+   "cancel_below": 0,
+   "cancel_above": 0,
+   "superseded": 0,
+   "sown": 4,
+   "seasons_sown": 4,
+   "good": 4,
+   "poor": 0,
+   "failed": 0,
+   "growing": 0,
+   "episodes": 10,
+   "episodes_sown": 4,
+   "alert_to_sow_pct": 40.0,
+   "sow_to_harvest_pct": 100.0,
+   "alert_to_harvest_pct": 40.0,
+   "cancel_pct": 60.0,
+   "mean_yield": 4.77,
+   "notice_mean": 2.9,
+   "notice_min": 2,
+   "notice_max": 3,
+   "sown_from_initial": 4,
+   "sowings": [
+    {
+     "alert": 2,
+     "rule": "18mm_2days",
+     "stage": "daily",
+     "sow": "2024-04-08",
+     "obs": 71.0,
+     "harvest": "2024-07-13",
+     "yield": 4.16,
+     "failure": null
+    },
+    {
+     "alert": 5,
+     "rule": "18mm_2days",
+     "stage": "daily",
+     "sow": "2024-11-22",
+     "obs": 47.0,
+     "harvest": "2025-02-26",
+     "yield": 4.98,
+     "failure": null
+    },
+    {
+     "alert": 9,
+     "rule": "18mm_2days",
+     "stage": "daily",
+     "sow": "2025-04-08",
+     "obs": 83.8,
+     "harvest": "2025-07-22",
+     "yield": 4.85,
+     "failure": null
+    },
+    {
+     "alert": 10,
+     "rule": "10mm_3days",
+     "stage": "daily",
+     "sow": "2025-11-01",
+     "obs": 74.4,
+     "harvest": "2026-02-02",
+     "yield": 5.11,
+     "failure": null
+    }
+   ]
+  },
+  "uncorrected_hybrid": {
+   "issued": 19,
+   "initial": 16,
+   "reanalysis": 3,
+   "cancelled": 15,
+   "cancel_below": 11,
+   "cancel_above": 4,
+   "superseded": 0,
+   "sown": 4,
+   "seasons_sown": 4,
+   "good": 3,
+   "poor": 1,
+   "failed": 0,
+   "growing": 0,
+   "episodes": 16,
+   "episodes_sown": 4,
+   "alert_to_sow_pct": 21.1,
+   "sow_to_harvest_pct": 75.0,
+   "alert_to_harvest_pct": 15.8,
+   "cancel_pct": 78.9,
+   "mean_yield": 5.54,
+   "notice_mean": 3.6,
+   "notice_min": 1,
+   "notice_max": 5,
+   "sown_from_initial": 1,
+   "sowings": [
+    {
+     "alert": 9,
+     "rule": "25-35mm_5days",
+     "stage": "fallback",
+     "sow": "2024-05-12",
+     "obs": 30.8,
+     "harvest": "2024-08-19",
+     "yield": 0.0,
+     "failure": null
+    },
+    {
+     "alert": 13,
+     "rule": "40-52mm_4days",
+     "stage": "fallback",
+     "sow": "2024-10-23",
+     "obs": 42.5,
+     "harvest": "2025-01-30",
+     "yield": 5.41,
+     "failure": null
+    },
+    {
+     "alert": 14,
+     "rule": "30-45mm_3days",
+     "stage": "primary",
+     "sow": "2025-03-11",
+     "obs": 33.3,
+     "harvest": "2025-06-21",
+     "yield": 5.37,
+     "failure": null
+    },
+    {
+     "alert": 19,
+     "rule": "40-52mm_4days",
+     "stage": "fallback",
+     "sow": "2025-12-14",
+     "obs": 40.8,
+     "harvest": "2026-03-23",
+     "yield": 5.83,
+     "failure": null
+    }
+   ]
+  },
+  "uncorrected_daily": {
+   "issued": 9,
+   "initial": 9,
+   "reanalysis": 0,
+   "cancelled": 6,
+   "cancel_below": 0,
+   "cancel_above": 0,
+   "superseded": 0,
+   "sown": 3,
+   "seasons_sown": 3,
+   "good": 3,
+   "poor": 0,
+   "failed": 0,
+   "growing": 0,
+   "episodes": 9,
+   "episodes_sown": 3,
+   "alert_to_sow_pct": 33.3,
+   "sow_to_harvest_pct": 100.0,
+   "alert_to_harvest_pct": 33.3,
+   "cancel_pct": 66.7,
+   "mean_yield": 4.39,
+   "notice_mean": 3.0,
+   "notice_min": 3,
+   "notice_max": 3,
+   "sown_from_initial": 3,
+   "sowings": [
+    {
+     "alert": 2,
+     "rule": "10mm_3days",
+     "stage": "daily",
+     "sow": "2024-04-09",
+     "obs": 55.9,
+     "harvest": "2024-07-17",
+     "yield": 3.72,
+     "failure": null
+    },
+    {
+     "alert": 5,
+     "rule": "10mm_3days",
+     "stage": "daily",
+     "sow": "2024-11-23",
+     "obs": 47.1,
+     "harvest": "2025-02-27",
+     "yield": 4.64,
+     "failure": null
+    },
+    {
+     "alert": 9,
+     "rule": "10mm_3days",
+     "stage": "daily",
+     "sow": "2025-11-01",
+     "obs": 49.8,
+     "harvest": "2026-02-05",
+     "yield": 4.8,
+     "failure": null
+    }
+   ]
+  },
+  "no_window_hybrid": {
+   "issued": 14,
+   "initial": 12,
+   "reanalysis": 2,
+   "cancelled": 9,
+   "cancel_below": 7,
+   "cancel_above": 2,
+   "superseded": 0,
+   "sown": 5,
+   "seasons_sown": 4,
+   "good": 5,
+   "poor": 0,
+   "failed": 0,
+   "growing": 0,
+   "episodes": 12,
+   "episodes_sown": 5,
+   "alert_to_sow_pct": 35.7,
+   "sow_to_harvest_pct": 100.0,
+   "alert_to_harvest_pct": 35.7,
+   "cancel_pct": 64.3,
+   "mean_yield": 4.64,
+   "notice_mean": 3.6,
+   "notice_min": 2,
+   "notice_max": 5,
+   "sown_from_initial": 3,
+   "sowings": [
+    {
+     "alert": 2,
+     "rule": "25-35mm_5days",
+     "stage": "fallback",
+     "sow": "2024-03-01",
+     "obs": 31.2,
+     "harvest": "2024-06-02",
+     "yield": 3.58,
+     "failure": null
+    },
+    {
+     "alert": 5,
+     "rule": "30-45mm_3days",
+     "stage": "primary",
+     "sow": "2024-09-07",
+     "obs": 34.6,
+     "harvest": "2024-12-15",
+     "yield": 5.1,
+     "failure": null
+    },
+    {
+     "alert": 7,
+     "rule": "30-45mm_3days",
+     "stage": "primary",
+     "sow": "2024-12-27",
+     "obs": 35.0,
+     "harvest": "2025-03-27",
+     "yield": 4.3,
+     "failure": null
+    },
+    {
+     "alert": 10,
+     "rule": "30-45mm_3days",
+     "stage": "primary",
+     "sow": "2025-04-14",
+     "obs": 31.4,
+     "harvest": "2025-07-28",
+     "yield": 4.93,
+     "failure": null
+    },
+    {
+     "alert": 14,
+     "rule": "25-35mm_5days",
+     "stage": "fallback",
+     "sow": "2025-10-29",
+     "obs": 33.7,
+     "harvest": "2026-02-02",
+     "yield": 5.31,
+     "failure": null
+    }
+   ]
+  },
+  "no_window_daily": {
+   "issued": 10,
+   "initial": 10,
+   "reanalysis": 0,
+   "cancelled": 6,
+   "cancel_below": 0,
+   "cancel_above": 0,
+   "superseded": 0,
+   "sown": 4,
+   "seasons_sown": 4,
+   "good": 4,
+   "poor": 0,
+   "failed": 0,
+   "growing": 0,
+   "episodes": 10,
+   "episodes_sown": 4,
+   "alert_to_sow_pct": 40.0,
+   "sow_to_harvest_pct": 100.0,
+   "alert_to_harvest_pct": 40.0,
+   "cancel_pct": 60.0,
+   "mean_yield": 4.77,
+   "notice_mean": 2.9,
+   "notice_min": 2,
+   "notice_max": 3,
+   "sown_from_initial": 4,
+   "sowings": [
+    {
+     "alert": 2,
+     "rule": "18mm_2days",
+     "stage": "daily",
+     "sow": "2024-04-08",
+     "obs": 71.0,
+     "harvest": "2024-07-13",
+     "yield": 4.16,
+     "failure": null
+    },
+    {
+     "alert": 5,
+     "rule": "18mm_2days",
+     "stage": "daily",
+     "sow": "2024-11-22",
+     "obs": 47.0,
+     "harvest": "2025-02-26",
+     "yield": 4.98,
+     "failure": null
+    },
+    {
+     "alert": 9,
+     "rule": "18mm_2days",
+     "stage": "daily",
+     "sow": "2025-04-08",
+     "obs": 83.8,
+     "harvest": "2025-07-22",
+     "yield": 4.85,
+     "failure": null
+    },
+    {
+     "alert": 10,
+     "rule": "10mm_3days",
+     "stage": "daily",
+     "sow": "2025-11-01",
+     "obs": 74.4,
+     "harvest": "2026-02-02",
+     "yield": 5.11,
+     "failure": null
+    }
+   ]
+  }
+ },
+ "pipeline_validation": {
+  "n_days": 31,
+  "k_blocks": 4,
+  "period": [
+   "2025-09-12",
+   "2025-10-26"
+  ],
+  "maxt": {
+   "mae_raw": 1.284,
+   "mae_corrected": 0.951,
+   "mae_change_pct": -25.9,
+   "bias_raw": -0.935,
+   "bias_corrected": 0.0
+  },
+  "mint": {
+   "mae_raw": 0.755,
+   "mae_corrected": 0.756,
+   "mae_change_pct": 0.2,
+   "bias_raw": 0.458,
+   "bias_corrected": 0.008
+  },
+  "rh": {
+   "mae_raw": 8.296,
+   "mae_corrected": 3.763,
+   "mae_change_pct": -54.6,
+   "bias_raw": -8.171,
+   "bias_corrected": -0.004
+  },
+  "rain": {
+   "mae_raw": 4.741,
+   "mae_corrected": 5.276,
+   "mae_change_pct": 11.3,
+   "bias_raw": 0.529,
+   "bias_corrected": 0.084
+  },
+  "rain_total_observed": 103.6,
+  "wet_days_observed": 10,
+  "rain_total_raw": 120.0,
+  "wet_days_raw": 22,
+  "rain_total_corrected": 106.2,
+  "wet_days_corrected": 10
+ },
+ "archive_correction": {
+  "fitted_on": [
+   "2025-09-12",
+   "2025-10-26"
+  ],
+  "n_days": 31,
+  "maxt_add": 0.9354838709677421,
+  "mint_add": -0.4580645161290325,
+  "rh_add": 8.170983661546806,
+  "rain_threshold": 3.9290322580645167,
+  "rain_scale": 1.8776999730676003,
+  "wind_factor": 0.7479510751679441,
+  "notes": "Temperature and humidity: additive; rain: LOCI with wet-day threshold 1 mm at the gauge; wind: 10 m to 2 m conversion only; radiation: not corrected (sensor offset fault)."
+ },
+ "forecast": {
+  "first_complete_day": "2024-01-23",
+  "correction": {
+   "method": "LOCI pooled over leads 0-4",
+   "fitted_on": [
+    "2025-09-12",
+    "2025-10-26"
+   ],
+   "n_days": 31,
+   "rain_threshold": 5.396774193548389,
+   "rain_scale": 1.9086715488330719
+  },
+  "quality": {
+   "lead0_raw": {
+    "days": 912,
+    "total_ratio_fc_obs": 0.94,
+    "wet_days_fc": 556,
+    "wet_days_obs": 319,
+    "r_daily": 0.96,
+    "r_3day_totals": 0.97
+   },
+   "lead0_corrected": {
+    "days": 912,
+    "total_ratio_fc_obs": 0.8,
+    "wet_days_fc": 251,
+    "wet_days_obs": 319,
+    "r_daily": 0.98,
+    "r_3day_totals": 0.99
+   },
+   "lead1_raw": {
+    "days": 893,
+    "total_ratio_fc_obs": 0.88,
+    "wet_days_fc": 563,
+    "wet_days_obs": 314,
+    "r_daily": 0.51,
+    "r_3day_totals": 0.64
+   },
+   "lead1_corrected": {
+    "days": 893,
+    "total_ratio_fc_obs": 0.68,
+    "wet_days_fc": 245,
+    "wet_days_obs": 314,
+    "r_daily": 0.46,
+    "r_3day_totals": 0.61
+   },
+   "lead2_raw": {
+    "days": 892,
+    "total_ratio_fc_obs": 0.95,
+    "wet_days_fc": 546,
+    "wet_days_obs": 313,
+    "r_daily": 0.44,
+    "r_3day_totals": 0.59
+   },
+   "lead2_corrected": {
+    "days": 892,
+    "total_ratio_fc_obs": 0.82,
+    "wet_days_fc": 251,
+    "wet_days_obs": 313,
+    "r_daily": 0.4,
+    "r_3day_totals": 0.55
+   },
+   "lead3_raw": {
+    "days": 891,
+    "total_ratio_fc_obs": 0.87,
+    "wet_days_fc": 542,
+    "wet_days_obs": 313,
+    "r_daily": 0.45,
+    "r_3day_totals": 0.62
+   },
+   "lead3_corrected": {
+    "days": 891,
+    "total_ratio_fc_obs": 0.7,
+    "wet_days_fc": 229,
+    "wet_days_obs": 313,
+    "r_daily": 0.41,
+    "r_3day_totals": 0.59
+   },
+   "lead4_raw": {
+    "days": 890,
+    "total_ratio_fc_obs": 1.05,
+    "wet_days_fc": 593,
+    "wet_days_obs": 312,
+    "r_daily": 0.36,
+    "r_3day_totals": 0.5
+   },
+   "lead4_corrected": {
+    "days": 890,
+    "total_ratio_fc_obs": 0.94,
+    "wet_days_fc": 277,
+    "wet_days_obs": 312,
+    "r_daily": 0.31,
+    "r_3day_totals": 0.43
+   }
+  }
+ },
+ "observed_report": {
+  "days": 912,
+  "sources": {
+   "archive_corrected": 881,
+   "sensor": 31
+  },
+  "annual_rain_mm": {
+   "2024": {
+    "raw": 1387.0,
+    "corrected": 1343.0
+   },
+   "2025": {
+    "raw": 1485.0,
+    "corrected": 1600.0
+   },
+   "2026": {
+    "raw": 995.0,
+    "corrected": 1154.0
+   }
+  }
+ }
+}

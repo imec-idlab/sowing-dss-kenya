@@ -1,0 +1,82 @@
+[
+ {
+  "device_id": "urn:ngsi-ld:ATMOS14:ONE20383534533250190040001D:ONS001A00403234383112473231",
+  "measure_id": "r_8_tmp",
+  "device_serial": "ONE20383534533250190040001D",
+  "value_variable": "ATMOS14",
+  "variable_name": "temperature",
+  "value_units": "celsius",
+  "probe_serial": "ONS001A00403234383112473231",
+  "start": "2025-09-01T00:00:00Z"
+ },
+ {
+  "device_id": "urn:ngsi-ld:ATMOS14:ONE20383534533250190040001D:ONS001A00403234383112473231",
+  "measure_id": "r_8_hum",
+  "device_serial": "ONE20383534533250190040001D",
+  "value_variable": "ATMOS14",
+  "variable_name": "humidity",
+  "value_units": "%RH",
+  "probe_serial": "ONS001A00403234383112473231",
+  "start": "2025-09-01T00:00:00Z"
+ },
+ {
+  "device_id": "urn:ngsi-ld:ATMOS14:ONE20383534533250190040001D:ONS001A00403234383112473231",
+  "measure_id": "r_8_pres",
+  "device_serial": "ONE20383534533250190040001D",
+  "value_variable": "ATMOS14",
+  "variable_name": "pressure",
+  "value_units": "kPa",
+  "probe_serial": "ONS001A00403234383112473231",
+  "start": "2025-09-01T00:00:00Z"
+ },
+ {
+  "device_id": "urn:ngsi-ld:ATMOS14:ONE20383534533250190040001D:ONS001A00403234383112473231",
+  "measure_id": "r_8_vp",
+  "device_serial": "ONE20383534533250190040001D",
+  "value_variable": "ATMOS14",
+  "variable_name": "pressure_vapor",
+  "value_units": "kPa",
+  "probe_serial": "ONS001A00403234383112473231",
+  "start": "2025-09-01T00:00:00Z"
+ },
+ {
+  "device_id": "urn:ngsi-ld:WS3000:ONE20383534533250190040001D:ONS003900203736333815473034",
+  "measure_id": "r_31_pre",
+  "device_serial": "ONE20383534533250190040001D",
+  "value_variable": "WS3000",
+  "variable_name": "precipitation",
+  "value_units": "l/m2",
+  "probe_serial": "ONS003900203736333815473034",
+  "start": "2025-09-01T00:00:00Z"
+ },
+ {
+  "device_id": "urn:ngsi-ld:WS3000:ONE20383534533250190040001D:ONS003900203736333815473034",
+  "measure_id": "r_31_ws",
+  "device_serial": "ONE20383534533250190040001D",
+  "value_variable": "WS3000",
+  "variable_name": "wind_speed",
+  "value_units": "km/h",
+  "probe_serial": "ONS003900203736333815473034",
+  "start": "2025-09-01T00:00:00Z"
+ },
+ {
+  "device_id": "urn:ngsi-ld:WS3000:ONE20383534533250190040001D:ONS003900203736333815473034",
+  "measure_id": "r_31_vd",
+  "device_serial": "ONE20383534533250190040001D",
+  "value_variable": "WS3000",
+  "variable_name": "vane_direction",
+  "value_units": "degrees",
+  "probe_serial": "ONS003900203736333815473034",
+  "start": "2025-09-01T00:00:00Z"
+ },
+ {
+  "device_id": "urn:ngsi-ld:SP510:ONE20383534533250190040001D:ONS002300233736333819473034",
+  "measure_id": "r_36_rad",
+  "device_serial": "ONE20383534533250190040001D",
+  "value_variable": "SP510",
+  "variable_name": "radiation",
+  "value_units": "W/m2",
+  "probe_serial": "ONS002300233736333819473034",
+  "start": "2025-09-01T00:00:00Z"
+ }
+]

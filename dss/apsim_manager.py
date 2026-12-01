@@ -9,11 +9,13 @@ import time
 import json
 import shutil
 from datetime import datetime, timedelta
-from config import PATHS, APSIM_CONFIG, DB_PATHS, WEATHER_PATHS, PHENOLOGY_STAGES
+from config import PATHS, APSIM_CONFIG, DB_PATHS, WEATHER_PATHS, PHENOLOGY_STAGES, SIMULATION_CONFIG
 
 logger = logging.getLogger(__name__)
 
 class ApsimManager:
+    _first_weather_date = None
+
     def __init__(self):
         self.setup_directories()
         self.setup_apsim_database()
@@ -144,8 +146,8 @@ class ApsimManager:
             actual_df['date'] = pd.to_datetime(actual_df['date'])
             forecast_df['date'] = pd.to_datetime(forecast_df['date'])
             
-            # Combine data
-            combined_df = pd.concat([actual_df, forecast_df]).drop_duplicates(subset=['date']).sort_values('date')
+            # Crops grow on OBSERVED weather only (forecasts drive decisions, not outcomes)
+            combined_df = actual_df.sort_values('date')
             
             # Filter for the required date range
             sowing_dt = pd.to_datetime(sowing_date)
@@ -158,11 +160,9 @@ class ApsimManager:
             
             logger.info(f"Found {len(weather_data)} days of weather data for MET file")
             
-            # If we don't have enough data, extend with averages
             required_days = (end_dt - sowing_dt).days + 1
             if len(weather_data) < required_days:
-                logger.info(f"Extending weather data from {len(weather_data)} to {required_days} days")
-                weather_data = self.extend_weather_data(weather_data, sowing_dt, end_dt)
+                logger.warning(f"Only {len(weather_data)} of {required_days} days of weather available for MET file")
             
             # Calculate TAV and AMP
             tav, amp = self.calculate_tav_amp()
@@ -219,8 +219,8 @@ class ApsimManager:
         """Create MET file content from weather data"""
         met_header = f"""[weather.met.weather]
 station_name = Alert_{alert_id}
-latitude = -0.06
-longitude = 34.28
+latitude = {SIMULATION_CONFIG['site_latitude']}
+longitude = {SIMULATION_CONFIG['site_longitude']}
 tav = {tav}
 amp = {amp}
 
@@ -262,7 +262,7 @@ year  day  radn  maxt   mint  rain    vp   wind
     def create_sowing_manager_code(self, sowing_date):
         """Create sowing manager code that sows on the specified date"""
         sowing_dt = datetime.strptime(sowing_date, '%Y-%m-%d')
-        sowing_date_str = sowing_dt.strftime('%d-%b')  # Format: 01-Jan
+        sowing_date_str = sowing_dt.strftime('%Y-%m-%d')
         
         sowing_code = f'''
 using System;
@@ -283,7 +283,7 @@ namespace Models
         private void OnDoManagement(object sender, EventArgs e)
         {{
             // Sow on the specified sowing date (format: 01-Jan)
-            if (!hasSown && Clock.Today.ToString("dd-MMM") == "{sowing_date_str}")
+            if (!hasSown && Clock.Today.ToString("yyyy-MM-dd") == "{sowing_date_str}")
             {{
                 try
                 {{
@@ -530,8 +530,8 @@ namespace Models
             sowing_dt = datetime.strptime(sowing_date, '%Y-%m-%d')
             current_dt = datetime.strptime(current_date, '%Y-%m-%d')
             
-            # FIXED: Start date = SOWING DATE (not day before)
-            start_date_str = sowing_dt.strftime('%Y-%m-%dT00:00:00')
+            # Start before sowing (spin-up) so pre-sowing rain is in the soil water balance
+            start_date_str = self.simulation_start(sowing_dt).strftime('%Y-%m-%dT00:00:00')
             end_date_str = current_dt.strftime('%Y-%m-%dT00:00:00')
             
             logger.info(f"Creating APSIM simulation: Start={start_date_str}, End={end_date_str}")
@@ -558,8 +558,7 @@ namespace Models
             clock_updated = False
             for child in simulation.get('Children', []):
                 if child.get('$type') == 'Models.Clock, Models':
-                    # FIXED: Set correct dates - start on sowing date
-                    child['Start'] = start_date_str  # Sowing date
+                    child['Start'] = start_date_str  # spin-up start
                     child['End'] = end_date_str      # Current simulation date
                     clock_updated = True
                     logger.info(f"Updated Clock: Start={child['Start']}, End={child['End']}")
@@ -631,15 +630,17 @@ namespace Models
         try:
             logger.info(f"Starting phenology check for alert {alert_id}, sowing: {sowing_date}, current: {current_date}")
             
-            # Calculate end date for MET file (sowing + 120 days)
+            # The simulation starts SPIN-UP days before sowing so that the soil water at
+            # sowing reflects the observed rain before it (true vs false onset).
             sowing_dt = datetime.strptime(sowing_date, '%Y-%m-%d')
-            end_dt = sowing_dt + timedelta(days=self.maize_growth_days)
+            start_dt = self.simulation_start(sowing_dt)
+            end_dt = datetime.strptime(current_date, '%Y-%m-%d')
+            met_start = start_dt.strftime('%Y-%m-%d')
             end_date_str = end_dt.strftime('%Y-%m-%d')
-            
-            logger.info(f"MET file date range: {sowing_date} to {end_date_str}")
-            
-            # Generate MET file for full growth period
-            met_filepath = self.generate_met_file(alert_id, sowing_date, end_date_str)
+
+            logger.info(f"MET file date range: {met_start} to {end_date_str} (sowing {sowing_date})")
+
+            met_filepath = self.generate_met_file(alert_id, met_start, end_date_str)
             if not met_filepath:
                 logger.error(f"Failed to generate MET file for alert {alert_id}")
                 return None
@@ -680,8 +681,9 @@ namespace Models
                 
                 if crop_status == 'failed':
                     logger.info(f"Crop failure detected for alert {alert_id}")
-                    self.record_crop_failure(alert_id, current_date, output_data['stage'], 
-                                           output_data['grain_weight'], "Crop failure detected")
+                    self.record_crop_failure(alert_id, current_date, output_data['stage'],
+                                           output_data['grain_weight'],
+                                           output_data.get('failure_reason', 'Crop failure detected'))
                     return {'status': 'failed', 'phenology_data': output_data}
                 elif crop_status == 'harvested':
                     logger.info(f"Crop harvested for alert {alert_id}")
@@ -820,17 +822,14 @@ namespace Models
                 
             col_lower = col.lower()
             
-            if 'stage' in col_lower or 'phenology' in col_lower:
-                if 'currentstagename' in col_lower:
-                    stage = str(value) if value else "Sowing"
-                elif 'stagecode' in col_lower:
-                    try:
-                        stage_code = int(float(value))
-                        stage = PHENOLOGY_STAGES.get(stage_code, 'Unknown')
-                    except (ValueError, TypeError):
-                        pass
+            if col_lower == 'maize.phenology.stage':
+                try:
+                    stage_code = int(float(value))
+                    stage = PHENOLOGY_STAGES.get(stage_code, 'Unknown')
+                except (ValueError, TypeError):
+                    pass
             
-            if any(keyword in col_lower for keyword in ['grain.wt', 'grain_wt', 'yield']):
+            if col_lower == 'maize.grain.wt':  # g/m2
                 try:
                     grain_weight = float(value)
                 except (ValueError, TypeError):
@@ -839,7 +838,7 @@ namespace Models
             if any(keyword in col_lower for keyword in ['aboveground.wt', 'biomass', 'weight', 'mass']):
                 try:
                     # Look for above ground biomass
-                    if 'aboveground' in col_lower or 'total.wt' in col_lower:
+                    if col_lower == 'maize.aboveground.wt':
                         biomass = float(value)
                 except (ValueError, TypeError):
                     pass
@@ -887,6 +886,14 @@ namespace Models
         except Exception as e:
             logger.error(f"Error storing phenology data: {e}")
     
+    def simulation_start(self, sowing_dt):
+        """Spin-up start date: SPINUP_DAYS before sowing, not before the first weather record."""
+        start = sowing_dt - timedelta(days=SIMULATION_CONFIG['apsim_spinup_days'])
+        if ApsimManager._first_weather_date is None:
+            df = pd.read_csv(WEATHER_PATHS['actual'], usecols=['date'])
+            ApsimManager._first_weather_date = pd.to_datetime(df['date']).min().to_pydatetime()
+        return max(start, ApsimManager._first_weather_date)
+
     def check_crop_status(self, alert_id, sowing_date, current_date, phenology_data):
         """Check if crop has failed or been harvested"""
         try:
@@ -896,17 +903,19 @@ namespace Models
             
             logger.info(f"Crop status: Day {days_after_sowing}, Stage: {phenology_data['stage']}, Grain: {phenology_data['grain_weight']} kg/ha")
             
-            # Failure condition: 3 days after flowering with zero grain weight
-            if phenology_data['stage'] == "Flowering" and days_after_sowing >= 38:
-                if phenology_data['grain_weight'] <= 0:
-                    return 'failed'
-            
-            # Harvest conditions
-            if phenology_data['stage'] in ["Maturity", "HarvestRipe", "Harvest"]:
+            code = phenology_data.get('stage_code', 0)
+            # Failure: seed did not emerge (APSIM stage < 3) within the allowed days,
+            # i.e. sown into soil too dry to germinate - a false onset
+            if code < 3 and days_after_sowing >= SIMULATION_CONFIG['emergence_deadline_days']:
+                phenology_data['failure_reason'] = f"No emergence within {days_after_sowing} days of sowing"
+                return 'failed'
+
+            # Harvest at physiological maturity (stage 10 Maturity / 11 HarvestRipe)
+            if code >= 10:
                 return 'harvested'
-            
-            # Maximum growth days reached
-            if days_after_sowing >= self.maize_growth_days:
+                        
+            # Safety net: crop still not mature long after sowing
+            if days_after_sowing >= SIMULATION_CONFIG['max_crop_days']:
                 return 'harvested'
             
             return 'growing'

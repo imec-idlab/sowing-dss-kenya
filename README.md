@@ -1,67 +1,50 @@
-# Sowing Decision Support System for Smallholder Farmers in Kenya
+# Sowing Decision Support System for Smallholder Farmers in Kenya — version 2
 
-This repository contains the code and data described in the paper:
-**"Sowing Decision Support System for Smallholder Farmers in Kenya Integrated in a Simulation Environment"**
+This branch continues the work published in **"Sowing Decision Support System for Smallholder Farmers in
+Kenya Integrated in a Simulation Environment"**. The published version is on `main` (tag `v1.1`) and is left
+unchanged so that the paper can be reproduced.
 
-The `main` branch and the `v1.x` tags hold the version used for that paper. Later work, including bug fixes
-and a re-evaluation with sensor-corrected weather and real archived forecasts, is on the
-[`v2` branch](../../tree/v2) and does not change what is published here.
+Version 2 fixes the decision engine, replaces the synthetic forecast with real archived forecasts, and
+corrects the gridded weather against the on-farm sensor node. With these inputs the hybrid trigger showed no
+advantage over a daily rainfall threshold.
 
-## What the paper promises, and where it is
+## What changed since v1
 
-| Item listed in Section 7 of the paper | Location |
-| --- | --- |
-| Hybrid trigger algorithm implementation | `dss/trigger_engine.py`, used by `dss/decision_engine.py` and `dss/simulation_controller.py` |
-| Decision logs from the 2023–2024 simulation season | `decision_logs/2023_2024/` (SQLite databases from the paper run, plus CSV copies of the main tables) |
-| APSIM simulation configurations for maize and sorghum | maize: `dss/apsim_files/maize_base.apsimx`; sorghum: `apsim_project/base_files15/` and `apsim_project/scenarios15/` |
-| Weather pipeline that generates the APSIM .met files (MasterMetGenerator in the paper) | `weather_pipeline/weather_pipeline.py` (`generate_met_file`, `create_met_files`) |
-| Anonymized weather data from the Siaya station | `weather_pipeline/data/sensor_data/` and `weather_pipeline/data/final_integrated_data_*.csv` |
-| Weather inputs used by the simulation | `dss/data/weather_actual.csv` and `dss/data/weather_forecast.csv` |
+| Area | v1 (paper) | v2 (this branch) |
+| --- | --- | --- |
+| Forecasts | synthetic, created by inflating observed rainfall | archived Open-Meteo forecasts, by lead time 0–4 days, as issued on each day |
+| Observed weather | ERA5-based, uncorrected | Open-Meteo archive bias-corrected against the Siaya node (temperature and humidity additive, rainfall LOCI), checked by blocked cross-validation |
+| Decision engine | as published | fixed verification and fallback logic, APSIM outcome simulation and configuration; optional planting windows |
+| Evaluation | 2023–2024, hybrid trigger | February 2024 – December 2025, hybrid trigger and daily threshold on identical inputs, plus runs on uncorrected weather and without planting windows |
+| Sensor data | webhook from the Libelium cloud | also pulled from the IRIS360 public API (`iris360/`) |
 
-The full ERA5 processed weather dataset for Siaya (2015–2025) is archived on Zenodo:
-[10.5281/zenodo.19376182](https://doi.org/10.5281/zenodo.19376182).
+## Structure
 
-Note on the station record: the Siaya sensor node started reporting in September 2025, so the station data
-here begin then, not in October 2024 as stated in the paper.
+    dss/                       decision support system v2 (credentials from environment variables)
+      data/pipeline_2024_2025/ corrected weather and archived forecasts used in the v2 runs
+      run_experiments.sh       runs the six v2 configurations
+      evaluate_runs.py         summarises a run
+    weather_pipeline/          weather pipeline v2: sensor QC, Open-Meteo archive and forecasts, bias correction
+      run_pipeline.py, validate_correction.py, build_dss_inputs.py
+    iris360/                   fetcher for the IRIS360 public API (sensor readings into the sensor database)
+    decision_logs/2024_2025/   SQLite logs of the six v2 runs
+    analysis/                  results_v2.py and its output, results_v2.json
+    decision_logs/2023_2024/, apsim_project/   unchanged from v1
 
-## Repository structure
+## Running
 
-    sowing-dss-kenya/
-    ├── dss/                     # decision support system as run for the paper (commit 7ec8bab of the working repository)
-    │   ├── trigger_engine.py    # hybrid sowing trigger: forecast scan, verification, observation-led fallback
-    │   ├── decision_engine.py   # alerts, sowing decisions and crop follow-up
-    │   ├── simulation_controller.py, main.py
-    │   ├── apsim_manager.py     # APSIM Next Generation runs (Docker image apsimx-cli)
-    │   ├── sms_manager.py       # Africa's Talking SMS (sandbox)
-    │   ├── config.py            # settings; API key and phone number blanked
-    │   ├── apsim_files/maize_base.apsimx
-    │   └── data/                # weather inputs for 2023–2024
-    ├── decision_logs/2023_2024/ # outputs of the paper run
-    ├── weather_pipeline/        # weather processing and .met file generation
-    ├── apsim_project/           # APSIM scenario generation (sorghum)
-    └── LICENSE.md
+1. Build an APSIM Next Generation command-line Docker image named `apsimx-cli`.
+2. Weather inputs: `python weather_pipeline/run_pipeline.py` (needs the sensor database, path in `SENSOR_DB`),
+   then `python weather_pipeline/build_dss_inputs.py`; or use the inputs already in `dss/data/pipeline_2024_2025/`.
+3. Decision engine: set `AT_USERNAME`, `AT_API_KEY` and `AT_PHONE` only if messages should really be sent
+   (the evaluation used simulated sending), then `bash dss/run_experiments.sh`.
+4. Summary: `python analysis/results_v2.py <output folder>`.
 
-## Running the paper version
+## Data
 
-1. Build or pull an APSIM Next Generation command-line Docker image named `apsimx-cli`.
-2. In `dss/config.py`, set `BASE_DIR` and the `generated_met_dir` / `base_files_dir` paths to your own
-   locations (they are the absolute paths used on the project server), and add your own Africa's Talking
-   sandbox credentials if you want messages to be sent.
-3. Run `python dss/main.py`. Alerts, messages and crop outcomes are written to SQLite databases in
-   `dss/databases/`, with the same structure as the logs in `decision_logs/2023_2024/`.
-
-## Known limitations of this version
-
-This version is kept as published so that the paper can be reproduced. Later analysis found issues that are
-corrected on the `v2` branch:
-
-- The evaluation used a synthetic forecast created by inflating observed rainfall, which favoured the hybrid
-  trigger over the daily threshold.
-- Fixes to verification, the fallback logic, the APSIM outcome simulation and configuration, and optional
-  planting windows were added after publication.
-
-With real archived forecasts and sensor-corrected weather (on `v2`), the hybrid trigger showed no advantage
-over a daily rainfall threshold.
+- ERA5 processed weather for Siaya (2015–2025): [10.5281/zenodo.19376182](https://doi.org/10.5281/zenodo.19376182)
+- Raw sensor readings are not included because they carry the node's GPS position; they are available from the
+  authors on request.
 
 ## License
 

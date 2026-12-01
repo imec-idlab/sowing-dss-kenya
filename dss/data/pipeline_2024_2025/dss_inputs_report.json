@@ -1,0 +1,118 @@
+{
+  "observed": {
+    "days": 912,
+    "sources": {
+      "archive_corrected": 881,
+      "sensor": 31
+    },
+    "annual_rain_mm": {
+      "2024": {
+        "raw": 1387.0,
+        "corrected": 1343.0
+      },
+      "2025": {
+        "raw": 1485.0,
+        "corrected": 1600.0
+      },
+      "2026": {
+        "raw": 995.0,
+        "corrected": 1154.0
+      }
+    }
+  },
+  "forecast": {
+    "first_complete_day": "2024-01-23",
+    "correction": {
+      "method": "LOCI pooled over leads 0-4",
+      "fitted_on": [
+        "2025-09-12",
+        "2025-10-26"
+      ],
+      "n_days": 31,
+      "rain_threshold": 5.396774193548389,
+      "rain_scale": 1.9086715488330719
+    },
+    "quality": {
+      "lead0_raw": {
+        "days": 912,
+        "total_ratio_fc_obs": 0.94,
+        "wet_days_fc": 556,
+        "wet_days_obs": 319,
+        "r_daily": 0.96,
+        "r_3day_totals": 0.97
+      },
+      "lead0_corrected": {
+        "days": 912,
+        "total_ratio_fc_obs": 0.8,
+        "wet_days_fc": 251,
+        "wet_days_obs": 319,
+        "r_daily": 0.98,
+        "r_3day_totals": 0.99
+      },
+      "lead1_raw": {
+        "days": 893,
+        "total_ratio_fc_obs": 0.88,
+        "wet_days_fc": 563,
+        "wet_days_obs": 314,
+        "r_daily": 0.51,
+        "r_3day_totals": 0.64
+      },
+      "lead1_corrected": {
+        "days": 893,
+        "total_ratio_fc_obs": 0.68,
+        "wet_days_fc": 245,
+        "wet_days_obs": 314,
+        "r_daily": 0.46,
+        "r_3day_totals": 0.61
+      },
+      "lead2_raw": {
+        "days": 892,
+        "total_ratio_fc_obs": 0.95,
+        "wet_days_fc": 546,
+        "wet_days_obs": 313,
+        "r_daily": 0.44,
+        "r_3day_totals": 0.59
+      },
+      "lead2_corrected": {
+        "days": 892,
+        "total_ratio_fc_obs": 0.82,
+        "wet_days_fc": 251,
+        "wet_days_obs": 313,
+        "r_daily": 0.4,
+        "r_3day_totals": 0.55
+      },
+      "lead3_raw": {
+        "days": 891,
+        "total_ratio_fc_obs": 0.87,
+        "wet_days_fc": 542,
+        "wet_days_obs": 313,
+        "r_daily": 0.45,
+        "r_3day_totals": 0.62
+      },
+      "lead3_corrected": {
+        "days": 891,
+        "total_ratio_fc_obs": 0.7,
+        "wet_days_fc": 229,
+        "wet_days_obs": 313,
+        "r_daily": 0.41,
+        "r_3day_totals": 0.59
+      },
+      "lead4_raw": {
+        "days": 890,
+        "total_ratio_fc_obs": 1.05,
+        "wet_days_fc": 593,
+        "wet_days_obs": 312,
+        "r_daily": 0.36,
+        "r_3day_totals": 0.5
+      },
+      "lead4_corrected": {
+        "days": 890,
+        "total_ratio_fc_obs": 0.94,
+        "wet_days_fc": 277,
+        "wet_days_obs": 312,
+        "r_daily": 0.31,
+        "r_3day_totals": 0.43
+      }
+    }
+  }
+}

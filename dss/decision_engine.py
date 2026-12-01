@@ -89,19 +89,10 @@ class DecisionEngine:
                 condition_date = datetime.strptime(result[0], '%Y-%m-%d')
                 sowing_date = datetime.strptime(result[1], '%Y-%m-%d')
                 
-                # Calculate the rain period based on pattern type
+                # Rain window length comes from the pattern definition
                 trigger_type = result[2]
-                if '2days' in trigger_type:
-                    rain_days = 2
-                elif '3days' in trigger_type:
-                    rain_days = 3
-                elif '4days' in trigger_type:
-                    rain_days = 4
-                elif '5days' in trigger_type:
-                    rain_days = 5
-                else:
-                    rain_days = 3  # default
-                
+                rain_days = TriggerEngine.pattern_days(trigger_type)
+
                 # Rain period is the days BEFORE sowing date
                 start_date = sowing_date - timedelta(days=rain_days)
                 end_date = sowing_date - timedelta(days=1)
@@ -147,17 +138,37 @@ class DecisionEngine:
     def process_new_triggers(self, triggers, current_date):
         """Process newly detected triggers"""
         logger.info(f"Processing {len(triggers)} new triggers for {current_date}")
-        
+        if not triggers:
+            return
+
         if not self.is_field_available():
             logger.info("Field not available for new sowing")
             return
-        
+
+        if SIMULATION_CONFIG['one_active_alert']:
+            # One open recommendation at a time: skip while an alert awaits verification,
+            # otherwise issue only the earliest sowing opportunity.
+            if self.has_pending_alert():
+                logger.info("An alert is already pending verification; new triggers ignored")
+                return
+            triggers = triggers[:1]
+
         for trigger in triggers:
             if not self.is_duplicate_trigger(trigger, current_date):
                 self.create_sowing_alert(trigger, current_date)
             else:
                 logger.info(f"Skipping duplicate trigger: {trigger['pattern_name']}")
     
+    def has_pending_alert(self):
+        """True if any alert is still waiting for its verification day"""
+        conn = self.get_db_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM sowing_alerts WHERE status IN ('detected', 'prepared', 'amended')")
+            return cursor.fetchone()[0] > 0
+        finally:
+            conn.close()
+
     def is_duplicate_trigger(self, trigger, current_date):
         """Check for duplicate triggers"""
         conn = self.get_db_connection()
@@ -194,10 +205,10 @@ class DecisionEngine:
                 logger.info("Added event_sim_date column to sowing_alerts table")
             
             cursor.execute("""
-                INSERT INTO sowing_alerts 
-                (condition_detected_date, predicted_sowing_date, trigger_type, 
-                 rain_amount, rain_days, status, event_sim_date)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO sowing_alerts
+                (condition_detected_date, predicted_sowing_date, trigger_type,
+                 rain_amount, rain_days, status, event_sim_date, stage, strategy)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 detection_date.strftime('%Y-%m-%d'),
                 trigger['sowing_date'].strftime('%Y-%m-%d'),
@@ -205,7 +216,9 @@ class DecisionEngine:
                 trigger['rain_amount'],
                 trigger['rain_days'],
                 'detected',
-                trigger.get('event_sim_date', detection_date.strftime('%Y-%m-%d'))
+                trigger.get('event_sim_date', detection_date.strftime('%Y-%m-%d')),
+                trigger.get('stage'),
+                self.trigger_engine.strategy
             ))
             
             alert_id = cursor.lastrowid
@@ -249,10 +262,10 @@ class DecisionEngine:
             
             logger.info(f"?? VERIFYING alert {alert_id}: {alert['trigger_type']} for {alert['predicted_sowing_date']}")
             
-            # Check if field is available for sowing
+            # A crop is already growing: this alert is superseded, not a rain failure
             if not self.is_field_available():
-                logger.info(f"Field not available for alert {alert_id}, marking as failed")
-                self.handle_verification_failure(alert_id, verification_date, "Field not available")
+                logger.info(f"Field not available for alert {alert_id}, marking as superseded")
+                self.set_alert_outcome(alert_id, 'superseded', 0, 'Field occupied by a growing crop', None)
                 return
             
             # Get the original trigger details from database
@@ -264,41 +277,52 @@ class DecisionEngine:
             
             logger.info(f"Trigger details: {trigger_details['pattern_name']} from {trigger_details['start_date'].date()} to {trigger_details['end_date'].date()}")
             
-            # ALWAYS PASS VERIFICATION FOR TESTING - REMOVE THIS IN PRODUCTION
-            logger.info("?? TEMPORARY: Auto-passing verification for testing")
-            self.handle_verification_success(alert_id, verification_date)
-            return
-            
-            # Original verification logic (commented out for testing)
-            # conditions_met = self.trigger_engine.verify_trigger_conditions(trigger_details, verification_date)
-            
-            # if conditions_met:
-            #     self.handle_verification_success(alert_id, verification_date)
-            # else:
-            #     self.handle_verification_failure(alert_id, verification_date, "Rain conditions not met")
-                
+            conditions_met = self.trigger_engine.verify_trigger_conditions(trigger_details, verification_date)
+            observed = self.trigger_engine.last_verification.get('observed_mm')
+
+            if conditions_met:
+                self.handle_verification_success(alert_id, verification_date, observed)
+            else:
+                reason = self.trigger_engine.last_verification.get('reason', 'Rain conditions not met')
+                self.handle_verification_failure(alert_id, verification_date, reason, observed)
+
         except Exception as e:
             logger.error(f"Error in verification for alert {alert_id}: {e}")
             self.handle_verification_failure(alert_id, verification_date, f"Error: {str(e)}")
     
-    def handle_verification_success(self, alert_id, verification_date):
+    def set_alert_outcome(self, alert_id, status, passed, reason, observed_mm):
+        """Record the verification outcome of an alert"""
+        conn = self.get_db_connection()
+        try:
+            conn.execute("""
+                UPDATE sowing_alerts
+                SET status = ?, verification_passed = ?, failure_reason = ?, observed_rain = ?
+                WHERE id = ?
+            """, (status, passed, reason, observed_mm, alert_id))
+            conn.commit()
+        finally:
+            conn.close()
+
+    def handle_verification_success(self, alert_id, verification_date, observed_mm=None):
         """Handle successful verification"""
         conn = self.get_db_connection()
         if not conn:
             return
-            
+
         try:
             cursor = conn.cursor()
             cursor.execute("""
-                UPDATE sowing_alerts 
-                SET status = 'verified', verification_passed = 1, actual_sowing_date = ?
+                UPDATE sowing_alerts
+                SET status = 'verified', verification_passed = 1, actual_sowing_date = ?,
+                    observed_rain = ?, failure_reason = NULL
                 WHERE id = ?
-            """, (verification_date.strftime('%Y-%m-%d'), alert_id))
-            
-            logger.info(f"? VERIFICATION PASSED for alert {alert_id}")
-            self.queue_sms(alert_id, 'sowing_confirmation', {})
+            """, (verification_date.strftime('%Y-%m-%d'), observed_mm, alert_id))
+            # Commit before queue_sms opens its own connection (otherwise SQLite self-deadlocks)
             conn.commit()
-            
+
+            logger.info(f"VERIFICATION PASSED for alert {alert_id}")
+            self.queue_sms(alert_id, 'sowing_confirmation', {})
+
             # Start APSIM simulation
             self.start_apsim_simulation(alert_id, verification_date)
             self.start_phenology_monitoring(alert_id)
@@ -308,7 +332,7 @@ class DecisionEngine:
         finally:
             conn.close()
     
-    def handle_verification_failure(self, alert_id, verification_date, failure_reason):
+    def handle_verification_failure(self, alert_id, verification_date, failure_reason, observed_mm=None):
         """Handle verification failure"""
         conn = None
         try:
@@ -332,10 +356,11 @@ class DecisionEngine:
                         
                     cursor = conn.cursor()
                     cursor.execute("""
-                        UPDATE sowing_alerts 
-                        SET status = 'failed', verification_passed = 0
+                        UPDATE sowing_alerts
+                        SET status = 'failed', verification_passed = 0,
+                            failure_reason = ?, observed_rain = ?
                         WHERE id = ?
-                    """, (alert_id,))
+                    """, (failure_reason, observed_mm, alert_id))
                     
                     logger.info(f"? VERIFICATION FAILED for alert {alert_id}: {failure_reason}")
                     conn.commit()
@@ -565,7 +590,9 @@ class DecisionEngine:
                 return f"Crop Failure: {extra_data.get('failure_reason', 'Unknown reason')}. Field available for new planting."
             
             elif sms_type == 'crop_harvest' and extra_data:
-                return f"Congratulations you can harvest your crops today. Yield: {extra_data.get('final_grain_weight', 0):.1f} kg/ha."
+                # APSIM Maize.Grain.Wt is in g/m2; 1 g/m2 = 10 kg/ha
+                yield_kg_ha = (extra_data.get('final_grain_weight') or 0) * 10
+                return f"Congratulations you can harvest your crops today. Yield: {yield_kg_ha:.0f} kg/ha."
             
             return "Agricultural advisory message."
         except Exception as e:
@@ -599,10 +626,10 @@ class DecisionEngine:
         try:
             cursor = conn.cursor()
             cursor.execute("""
-                INSERT INTO sowing_alerts 
-                (condition_detected_date, predicted_sowing_date, trigger_type, 
-                 rain_amount, rain_days, status, parent_alert_id, event_sim_date)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO sowing_alerts
+                (condition_detected_date, predicted_sowing_date, trigger_type,
+                 rain_amount, rain_days, status, parent_alert_id, event_sim_date, stage, strategy)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 current_date.strftime('%Y-%m-%d'),
                 trigger['sowing_date'].strftime('%Y-%m-%d'),
@@ -611,7 +638,9 @@ class DecisionEngine:
                 trigger['rain_days'],
                 'amended',
                 original_alert_id,
-                trigger.get('event_sim_date', current_date.strftime('%Y-%m-%d'))
+                trigger.get('event_sim_date', current_date.strftime('%Y-%m-%d')),
+                trigger.get('stage'),
+                self.trigger_engine.strategy
             ))
             
             alert_id = cursor.lastrowid
@@ -708,7 +737,15 @@ class DecisionEngine:
                     logger.info(f"No stage change: {current_stage}")
                     next_check = current_date + timedelta(days=SIMULATION_CONFIG['phenology_check_interval'])
                     self.schedule_next_phenology_check(alert_id, next_check)
-                    
+            else:
+                # APSIM run failed: keep monitoring instead of leaving the crop stuck as 'growing'
+                logger.error(f"Phenology check returned no data for alert {alert_id} on day {days_after_sowing}")
+                if days_after_sowing >= SIMULATION_CONFIG['max_crop_days']:
+                    self.release_field(alert_id, 'harvest_unknown')
+                else:
+                    next_check = current_date + timedelta(days=SIMULATION_CONFIG['phenology_check_interval'])
+                    self.schedule_next_phenology_check(alert_id, next_check)
+
         except Exception as e:
             logger.error(f"Error in phenology check: {e}")
     
@@ -718,13 +755,13 @@ class DecisionEngine:
             conn = self.get_db_connection()
             if conn:
                 cursor = conn.cursor()
-                cursor.execute("UPDATE sowing_alerts SET status = 'field_available' WHERE id = ?", (alert_id,))
+                cursor.execute("UPDATE sowing_alerts SET status = 'crop_failed' WHERE id = ?", (alert_id,))
                 conn.commit()
                 conn.close()
-            
+
             self.queue_sms(alert_id, 'crop_failure', {
                 'sowing_date': sowing_date,
-                'failure_reason': 'Crop failed after flowering',
+                'failure_reason': phenology_data.get('failure_reason', 'Crop failure detected'),
                 'final_grain_weight': phenology_data['grain_weight']
             })
             
@@ -739,10 +776,10 @@ class DecisionEngine:
             conn = self.get_db_connection()
             if conn:
                 cursor = conn.cursor()
-                cursor.execute("UPDATE sowing_alerts SET status = 'field_available' WHERE id = ?", (alert_id,))
+                cursor.execute("UPDATE sowing_alerts SET status = 'harvested' WHERE id = ?", (alert_id,))
                 conn.commit()
                 conn.close()
-            
+
             self.queue_sms(alert_id, 'crop_harvest', {
                 'sowing_date': sowing_date,
                 'harvest_date': current_date.strftime('%Y-%m-%d'),
@@ -890,6 +927,14 @@ class DecisionEngine:
         except Exception as e:
             logger.error(f"Error in daily decisions: {e}")
 
+    def release_field(self, alert_id, status):
+        conn = self.get_db_connection()
+        try:
+            conn.execute("UPDATE sowing_alerts SET status = ? WHERE id = ?", (status, alert_id))
+            conn.commit()
+        finally:
+            conn.close()
+
     def check_active_simulations(self, current_date):
         """Check active crop simulations"""
         try:
@@ -905,9 +950,10 @@ class DecisionEngine:
                     sowing_dt = datetime.strptime(sowing_date, '%Y-%m-%d').date()
                     days_after_sowing = (current_date - sowing_dt).days
                     
-                    if days_after_sowing >= self.maize_growth_days:
-                        logger.info(f"Crop reached maximum growth days for alert {alert_id}")
-            
+                    if days_after_sowing >= SIMULATION_CONFIG['max_crop_days']:
+                        logger.warning(f"Alert {alert_id}: no harvest detected after {days_after_sowing} days, releasing field")
+                        self.release_field(alert_id, 'harvest_unknown')
+
             conn.close()
             
         except Exception as e:

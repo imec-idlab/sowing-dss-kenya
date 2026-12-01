@@ -1,0 +1,14 @@
+{
+  "fitted_on": [
+    "2025-09-12",
+    "2025-10-26"
+  ],
+  "n_days": 31,
+  "maxt_add": 0.9354838709677421,
+  "mint_add": -0.4580645161290325,
+  "rh_add": 8.170983661546806,
+  "rain_threshold": 3.9290322580645167,
+  "rain_scale": 1.8776999730676003,
+  "wind_factor": 0.7479510751679441,
+  "notes": "Temperature and humidity: additive; rain: LOCI with wet-day threshold 1 mm at the gauge; wind: 10 m to 2 m conversion only; radiation: not corrected (sensor offset fault)."
+}

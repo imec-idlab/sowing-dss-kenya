@@ -1,7 +1,6 @@
 # sms_manager.py
 
 import sqlite3
-import africastalking
 import os
 import logging
 import time
@@ -20,8 +19,17 @@ class SMSManager:
         self.initialize_sms_service()
     
     def initialize_sms_service(self):
-        """Initialize Africa's Talking"""
+        """Initialize Africa's Talking (skipped in simulate mode)"""
+        self.simulate = SMS_CONFIG['mode'] != 'live'
+        if self.simulate:
+            self.sms = 'simulated'
+            return
+        if not self.api_key or not SMS_CONFIG['test_phone']:
+            logger.error("SMS_MODE=live but AT_API_KEY / AT_PHONE are not set")
+            self.sms = None
+            return
         try:
+            import africastalking
             africastalking.initialize(self.username, self.api_key)
             self.sms = africastalking.SMS
             logger.info("Africa's Talking initialized successfully")
@@ -52,6 +60,9 @@ class SMSManager:
             return False
         
         phone_number = SMS_CONFIG['test_phone']
+        if self.simulate:
+            logger.info(f"[SIMULATED SMS] {message}")
+            return True
         
         for attempt in range(self.max_retries):
             try:
