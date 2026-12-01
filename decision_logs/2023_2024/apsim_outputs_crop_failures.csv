@@ -1,0 +1,2 @@
+id,alert_id,failure_date,failure_stage,final_grain_weight,failure_reason,sms_sent,created_at
+1,5,2023-08-17,Flowering,0.0,Crop failure detected,0,2025-11-25 05:40:20

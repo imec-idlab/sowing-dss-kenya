@@ -1,0 +1,68 @@
+id,event,message,created_at,processed
+1,preparation_alert_1,Prepare to start sowing on 2023-03-01. 32.0-34.0mm_2days pattern detected.,2025-11-25 04:51:40,1
+2,preparation_alert_2,Prepare to start sowing on 2023-03-01. 30.0-45.0mm_3days pattern detected.,2025-11-25 04:51:40,1
+3,preparation_alert_3,Prepare to start sowing on 2023-03-05. 32.0-34.0mm_2days pattern detected.,2025-11-25 04:52:23,1
+4,preparation_alert_4,Prepare to start sowing on 2023-03-06. 30.0-45.0mm_3days pattern detected.,2025-11-25 04:52:34,1
+5,verification_failed_alert_2,DO NOT SOW TODAY - 2023-03-01. Rain conditions not met. Looking for new sowing date.,2025-11-25 04:57:42,1
+6,phenology_update_alert_1,You are now starting the Sowing stage of the crop planting.,2025-11-25 04:58:24,1
+7,verification_failed_alert_3,DO NOT SOW TODAY - 2023-03-05. Rain conditions not met. Looking for new sowing date.,2025-11-25 04:58:35,1
+8,verification_failed_alert_4,DO NOT SOW TODAY - 2023-03-06. Rain conditions not met. Looking for new sowing date.,2025-11-25 04:58:46,1
+9,phenology_update_alert_1,You are now starting the Emergence stage of the crop planting.,2025-11-25 04:59:09,1
+10,phenology_update_alert_1,You are now starting the Sowing stage of the crop planting.,2025-11-25 04:59:50,1
+11,phenology_update_alert_1,You are now starting the Flowering stage of the crop planting.,2025-11-25 05:09:57,1
+12,phenology_update_alert_1,You are now starting the Sowing stage of the crop planting.,2025-11-25 05:10:39,1
+13,crop_harvest_alert_1,Congratulations you can harvest your crops today. Yield: 333.9 kg/ha.,2025-11-25 05:20:47,1
+14,preparation_alert_5,Prepare to start sowing on 2023-06-24. 30.0-45.0mm_3days pattern detected.,2025-11-25 05:22:09,1
+15,phenology_update_alert_5,You are now starting the Sowing stage of the crop planting.,2025-11-25 05:28:50,1
+16,phenology_update_alert_5,You are now starting the FloralInitiation stage of the crop planting.,2025-11-25 05:32:13,1
+17,phenology_update_alert_5,You are now starting the Sowing stage of the crop planting.,2025-11-25 05:32:56,1
+18,crop_failure_alert_5,Crop Failure: Crop failed after flowering. Field available for new planting.,2025-11-25 05:40:21,1
+19,preparation_alert_6,Prepare to start sowing on 2023-09-07. 30.0-45.0mm_3days pattern detected.,2025-11-25 05:43:05,1
+20,preparation_alert_7,Prepare to start sowing on 2023-09-11. 30.0-45.0mm_3days pattern detected.,2025-11-25 05:43:46,1
+21,phenology_update_alert_6,You are now starting the Sowing stage of the crop planting.,2025-11-25 05:49:47,1
+22,verification_failed_alert_7,DO NOT SOW TODAY - 2023-09-11. Rain conditions not met. Looking for new sowing date.,2025-11-25 05:49:58,1
+23,amended_preparation_alert_8,New Opportunity: Prepare to start sowing on 2023-09-17. Amended 25.0-35.0mm_5days pattern.,2025-11-25 05:49:58,1
+24,verification_failed_alert_8,DO NOT SOW TODAY - 2023-09-17. Rain conditions not met. Looking for new sowing date.,2025-11-25 05:51:20,1
+25,amended_preparation_alert_9,New Opportunity: Prepare to start sowing on 2023-09-22. Amended 25.0-35.0mm_5days pattern.,2025-11-25 05:51:20,1
+26,verification_failed_alert_9,DO NOT SOW TODAY - 2023-09-22. Rain conditions not met. Looking for new sowing date.,2025-11-25 05:52:23,1
+27,phenology_update_alert_6,You are now starting the FloralInitiation stage of the crop planting.,2025-11-25 05:53:14,1
+28,phenology_update_alert_6,You are now starting the Sowing stage of the crop planting.,2025-11-25 05:53:55,1
+29,phenology_update_alert_6,You are now starting the FlagLeaf stage of the crop planting.,2025-11-25 06:00:40,1
+30,phenology_update_alert_6,You are now starting the Sowing stage of the crop planting.,2025-11-25 06:01:24,1
+31,crop_harvest_alert_6,Congratulations you can harvest your crops today. Yield: 429.6 kg/ha.,2025-11-25 06:12:15,1
+32,preparation_alert_10,Prepare to start sowing on 2024-01-01. 30.0-45.0mm_3days pattern detected.,2025-11-25 06:13:47,1
+33,phenology_update_alert_10,You are now starting the Sowing stage of the crop planting.,2025-11-25 06:20:28,1
+34,phenology_update_alert_10,You are now starting the FloralInitiation stage of the crop planting.,2025-11-25 06:23:50,1
+35,phenology_update_alert_10,You are now starting the Sowing stage of the crop planting.,2025-11-25 06:24:32,1
+36,phenology_update_alert_10,You are now starting the FlagLeaf stage of the crop planting.,2025-11-25 06:31:56,1
+37,phenology_update_alert_10,You are now starting the Sowing stage of the crop planting.,2025-11-25 06:32:38,1
+38,phenology_update_alert_10,You are now starting the StartGrainFill stage of the crop planting.,2025-11-25 06:34:00,1
+39,phenology_update_alert_10,You are now starting the Sowing stage of the crop planting.,2025-11-25 06:34:42,1
+40,phenology_update_alert_10,You are now starting the EndGrainFill stage of the crop planting.,2025-11-25 06:41:29,1
+41,crop_harvest_alert_10,Congratulations you can harvest your crops today. Yield: 92.7 kg/ha.,2025-11-25 06:42:10,1
+42,preparation_alert_11,Prepare to start sowing on 2024-04-15. 32.0-34.0mm_2days pattern detected.,2025-11-25 06:42:21,1
+43,preparation_alert_12,Prepare to start sowing on 2024-04-15. 30.0-45.0mm_3days pattern detected.,2025-11-25 06:42:21,1
+44,verification_failed_alert_12,DO NOT SOW TODAY - 2024-04-15. Rain conditions not met. Looking for new sowing date.,2025-11-25 06:48:27,1
+45,amended_preparation_alert_13,New Opportunity: Prepare to start sowing on 2024-04-20. Amended 25.0-35.0mm_5days pattern.,2025-11-25 06:48:27,1
+46,phenology_update_alert_11,You are now starting the Sowing stage of the crop planting.,2025-11-25 06:49:10,1
+47,verification_failed_alert_13,DO NOT SOW TODAY - 2024-04-20. Rain conditions not met. Looking for new sowing date.,2025-11-25 06:49:31,1
+48,amended_preparation_alert_14,New Opportunity: Prepare to start sowing on 2024-04-24. Amended 40.0-52.0mm_4days pattern.,2025-11-25 06:49:31,1
+49,phenology_update_alert_11,You are now starting the Emergence stage of the crop planting.,2025-11-25 06:49:53,1
+50,verification_failed_alert_14,DO NOT SOW TODAY - 2024-04-24. Rain conditions not met. Looking for new sowing date.,2025-11-25 06:50:24,1
+51,amended_preparation_alert_15,New Opportunity: Prepare to start sowing on 2024-04-29. Amended 25.0-35.0mm_5days pattern.,2025-11-25 06:50:24,1
+52,phenology_update_alert_11,You are now starting the Sowing stage of the crop planting.,2025-11-25 06:50:34,1
+53,verification_failed_alert_15,DO NOT SOW TODAY - 2024-04-29. Rain conditions not met. Looking for new sowing date.,2025-11-25 06:51:35,1
+54,phenology_update_alert_11,You are now starting the EndGrainFill stage of the crop planting.,2025-11-25 07:10:50,1
+55,crop_harvest_alert_11,Congratulations you can harvest your crops today. Yield: 0.0 kg/ha.,2025-11-25 07:11:32,1
+56,preparation_alert_16,Prepare to start sowing on 2024-09-06. 30.0-45.0mm_3days pattern detected.,2025-11-25 07:17:47,1
+57,phenology_update_alert_16,You are now starting the Sowing stage of the crop planting.,2025-11-25 07:24:28,1
+58,phenology_update_alert_16,You are now starting the Emergence stage of the crop planting.,2025-11-25 07:25:10,1
+59,phenology_update_alert_16,You are now starting the Sowing stage of the crop planting.,2025-11-25 07:25:51,1
+60,phenology_update_alert_16,You are now starting the FlagLeaf stage of the crop planting.,2025-11-25 07:35:20,1
+61,phenology_update_alert_16,You are now starting the Sowing stage of the crop planting.,2025-11-25 07:36:01,1
+62,phenology_update_alert_16,You are now starting the StartGrainFill stage of the crop planting.,2025-11-25 07:37:24,1
+63,phenology_update_alert_16,You are now starting the Sowing stage of the crop planting.,2025-11-25 07:38:06,1
+64,phenology_update_alert_16,You are now starting the EndGrainFill stage of the crop planting.,2025-11-25 07:46:25,1
+65,crop_harvest_alert_16,Congratulations you can harvest your crops today. Yield: 433.5 kg/ha.,2025-11-25 07:47:08,1
+66,preparation_alert_17,Prepare to start sowing on 2024-12-26. 30.0-45.0mm_3days pattern detected.,2025-11-25 07:47:49,1
+67,phenology_update_alert_17,You are now starting the Sowing stage of the crop planting.,2025-11-25 07:54:30,1
