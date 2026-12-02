@@ -63,9 +63,12 @@ corrected on the `v2` branch:
   hybrid-trigger results (7 sowings) come from this setting. With verification working on the same data, the
   hybrid trigger made 4 sowings from 16 alerts and the daily threshold 1 from 18.
 - **The forecast is generated, not issued.** `dss/data/weather_forecast.csv` is the aggressive scenario of
-  the forecast generator in `forecast_generator/` (observed rainfall × 1.3–1.5 on wet days, plus light false
+  the forecast generator in `forecast_generator/` (observed rainfall × 1.3–1.5 on wet days, raised a further 10% in March–May and 5% in
+  October–November, so up to × 1.65; plus light false
   rain on 20% of dry days). It is not an Open-Meteo forecast. This scenario favoured the hybrid trigger over
-  the daily threshold. The generator's conservative and realistic scenarios were not evaluated.
+  the daily threshold. Because it is built from each day's observed rainfall, it
+  forecasts rain on every day that rain fell, which an issued forecast would not. The generator's
+  conservative and realistic scenarios were not evaluated.
 - Fixes to verification, the fallback logic, the APSIM outcome simulation and configuration, and optional
   planting windows were added after publication.
 
