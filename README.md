@@ -17,6 +17,7 @@ and a re-evaluation with sensor-corrected weather and real archived forecasts, i
 | Weather pipeline that generates the APSIM .met files (MasterMetGenerator in the paper) | `weather_pipeline/weather_pipeline.py` (`generate_met_file`, `create_met_files`) |
 | Anonymized weather data from the Siaya station | `weather_pipeline/data/sensor_data/` and `weather_pipeline/data/final_integrated_data_*.csv` |
 | Weather inputs used by the simulation | `dss/data/weather_actual.csv` and `dss/data/weather_forecast.csv` |
+| Forecast generator (scenarios behind `weather_forecast.csv`) | `forecast_generator/` |
 
 The full ERA5 processed weather dataset for Siaya (2015–2025) is archived on Zenodo:
 [10.5281/zenodo.19376182](https://doi.org/10.5281/zenodo.19376182).
@@ -55,8 +56,16 @@ here begin then, not in October 2024 as stated in the paper.
 This version is kept as published so that the paper can be reproduced. Later analysis found issues that are
 corrected on the `v2` branch:
 
-- The evaluation used a synthetic forecast created by inflating observed rainfall, which favoured the hybrid
-  trigger over the daily threshold.
+- **Verification was switched off in this version.** In `dss/decision_engine.py`, `verify_sowing_conditions`
+  contains a testing override (`ALWAYS PASS VERIFICATION FOR TESTING`), and the check against observed
+  rainfall is commented out. Every alert made while the field was free was therefore sown without checking
+  the rain that fell; the other alerts were rejected only because a crop was already growing. The paper's
+  hybrid-trigger results (7 sowings) come from this setting. With verification working on the same data, the
+  hybrid trigger made 4 sowings from 16 alerts and the daily threshold 1 from 18.
+- **The forecast is generated, not issued.** `dss/data/weather_forecast.csv` is the aggressive scenario of
+  the forecast generator in `forecast_generator/` (observed rainfall × 1.3–1.5 on wet days, plus light false
+  rain on 20% of dry days). It is not an Open-Meteo forecast. This scenario favoured the hybrid trigger over
+  the daily threshold. The generator's conservative and realistic scenarios were not evaluated.
 - Fixes to verification, the fallback logic, the APSIM outcome simulation and configuration, and optional
   planting windows were added after publication.
 
