@@ -1,0 +1,21 @@
+run	strategy	last_day	issued	sown	no_sow	superseded	pending	good_harvest	poor_harvest	crop_failed	growing	decision_rate	crop_rate	overall_rate	mean_yield_t_ha
+daily	daily	2026-04-30	8	3	5	0	0	3	0	0	0	37.5	100.0	37.5	4.6
+hybrid_published	hybrid	2026-04-30	13	4	9	0	0	4	0	0	0	30.8	100.0	30.8	4.7
+hybrid_recalibrated	hybrid	2026-04-30	8	4	4	0	0	4	0	0	0	50.0	100.0	50.0	4.8
+
+daily sowings:
+  alert   2  sown 2024-04-09  10mm_3days      4.10 t/ha
+  alert   5  sown 2024-11-23  10mm_3days      4.45 t/ha
+  alert   8  sown 2025-11-01  10mm_3days      5.29 t/ha
+
+hybrid_published sowings:
+  alert   5  sown 2024-04-15  30-45mm_3days   3.89 t/ha
+  alert   7  sown 2024-10-10  25-35mm_5days   5.74 t/ha
+  alert  11  sown 2025-03-29  40-52mm_4days   4.51 t/ha
+  alert  13  sown 2025-10-07  25-35mm_5days   4.78 t/ha
+
+hybrid_recalibrated sowings:
+  alert   2  sown 2024-03-31  25-45mm_3days   3.84 t/ha
+  alert   3  sown 2024-09-23  25-45mm_3days   5.45 t/ha
+  alert   6  sown 2025-03-25  25-45mm_3days   4.67 t/ha
+  alert   8  sown 2025-10-26  25-45mm_3days   5.25 t/ha

@@ -1,0 +1,60 @@
+reference good crop: rain in first 30 days 209 mm, days 30-90 247 mm
+
+== outcome per approach, 66 seasons x 10 forecast realisations (%)
+                                                    seasons  sown_by_alert_pct  false_start_pct  poor_emergence_pct  failed_pct  no_harvest_pct  mean_yield  mean_loss_vs_best
+approach                                                                                                                                                                      
+Daily threshold (18 mm x 2 d or 10 mm x 3 d)            660              39.85            16.36                8.03        8.64            2.27        4.14               0.90
+Hybrid trigger (published envelopes)                    660              89.55             6.82                2.42        3.64            0.45        4.41               0.63
+Hybrid trigger (recalibrated envelopes)                 660              95.15             5.76                1.06        1.82            0.30        4.46               0.58
+Sow on the first 20 mm day (no forecast, no check)      660              96.97             4.55                1.52        1.52            0.00        4.50               0.54
+
+== failed crops (< 1 t/ha) per 66 seasons, by cause (mean over realisations)
+cause                                               false start: dry spell after sowing  late sowing at window end (no confirmed alert)  mid-season drought
+approach                                                                                                                                                   
+Daily threshold (18 mm x 2 d or 10 mm x 3 d)                                        0.0                                             5.7                 0.0
+Hybrid trigger (published envelopes)                                                1.2                                             0.5                 0.7
+Hybrid trigger (recalibrated envelopes)                                             0.5                                             0.4                 0.3
+Sow on the first 20 mm day (no forecast, no check)                                  0.0                                             1.0                 0.0
+
+== failed vs successful crops: means
+                                                           emerge_days  rain_0_30  rain_30_90  doy_in_window  yield
+approach                                           failed                                                          
+Daily threshold (18 mm x 2 d or 10 mm x 3 d)       False           9.9      184.9       212.4           60.3    4.5
+                                                   True           42.7       50.2       125.9           76.7    0.0
+Hybrid trigger (published envelopes)               False           8.4      223.9       273.1           35.2    4.6
+                                                   True           24.2       81.5       162.1           39.5    0.1
+Hybrid trigger (recalibrated envelopes)            False           8.0      232.2       297.4           28.6    4.5
+                                                   True           28.9       72.5       137.3           44.5    0.1
+Sow on the first 20 mm day (no forecast, no check) False           8.4      239.7       316.6           25.2    4.6
+                                                   True            7.0       32.5       140.8           76.0    0.1
+
+== sowings followed by a dry spell (false start): share that fail, emergence days, yield
+                                                      n  failed_pct  emerge_days  yield_
+approach                                                                                
+Daily threshold (18 mm x 2 d or 10 mm x 3 d)        108       26.85        15.98    3.55
+Hybrid trigger (published envelopes)                 45       15.56        15.02    4.06
+Hybrid trigger (recalibrated envelopes)              38        5.26        12.87    4.31
+Sow on the first 20 mm day (no forecast, no check)   30       33.33        20.67    2.46
+
+== every sowing day 1991-2023 in the windows: false start or not
+       days  failed_pct  slow_emergence_pct  yield_
+fs                                                 
+False  4763        4.45                4.62    4.31
+True    352       24.72                6.25    3.41
+
+== seasons with failures (share of the 10 forecast realisations)
+approach     Daily threshold (18 mm x 2 d or 10 mm x 3 d)  Hybrid trigger (published envelopes)  Hybrid trigger (recalibrated envelopes)  Sow on the first 20 mm day (no forecast, no check)
+season year                                                                                                                                                                                 
+LR     1998                                           0.4                                   0.0                                      0.0                                                 0.0
+       1999                                           0.6                                   0.0                                      0.0                                                 0.0
+       2000                                           1.0                                   0.1                                      0.1                                                 0.0
+       2002                                           0.5                                   0.2                                      0.1                                                 0.0
+       2007                                           0.0                                   0.3                                      0.0                                                 0.0
+       2014                                           0.7                                   0.0                                      0.0                                                 0.0
+       2017                                           1.0                                   0.0                                      0.0                                                 0.0
+SR     1998                                           0.0                                   0.6                                      0.5                                                 0.0
+       2001                                           0.5                                   0.0                                      0.0                                                 0.0
+       2005                                           0.0                                   0.2                                      0.0                                                 0.0
+       2009                                           0.0                                   0.1                                      0.2                                                 0.0
+       2016                                           1.0                                   0.7                                      0.3                                                 1.0
+       2021                                           0.0                                   0.2                                      0.0                                                 0.0

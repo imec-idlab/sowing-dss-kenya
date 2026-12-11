@@ -34,6 +34,7 @@ carry real GEFSv12 forecast errors and APSIM maize yields, over 1991-2023 (66 se
 A good sowing day yields at least 90 % of the season's best sowing day, with no 7-day dry spell in the 20 days
 after sowing. `HYBRID_ENVELOPES` also accepts explicit values, e.g. `2:30-50,3:25-45,4:35-55,5:45-55`.
 `dss/run_experiments.sh` keeps the published envelopes so it reproduces `decision_logs/2024_2025`.
+The search, the crop-failure analysis and the 2024-2025 runs on the AgERA5 record are in `replay/` (see `replay/README.md`).
 
 ## Structure
 
@@ -46,6 +47,8 @@ after sowing. `HYBRID_ENVELOPES` also accepts explicit values, e.g. `2:30-50,3:2
     iris360/                   fetcher for the IRIS360 public API (sensor readings into the sensor database)
     decision_logs/2024_2025/   SQLite logs of the six v2 runs
     analysis/                  results_v2.py and its output, results_v2.json
+    replay/                    long-term replay 1991-2023 (AgERA5 + IMERG rain, GEFS-style forecasts, APSIM yield of every
+                               sowing day), threshold search, crop failures, 2024-2025 runs; Sensors article
     decision_logs/2023_2024/, apsim_project/   unchanged from v1
 
 ## Running

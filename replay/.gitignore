@@ -1,0 +1,7 @@
+weather/
+forecasts/
+sims/
+results/
+dss_runs/
+__pycache__/
+v3build/reports/
