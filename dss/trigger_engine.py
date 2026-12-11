@@ -4,16 +4,24 @@
 # identical weather data:
 #
 #   hybrid  (paper method, AfricaTEK 2026 slides 7-8)
-#     Phase A  scan the forecast for a cumulative-rain envelope:
-#                2 days 32-34 mm (initial forecast trigger)
-#                3 days 30-45 mm (primary operational envelope)
-#              sowing date = day after the rain window; verified on that day
-#              against OBSERVED rain over the same window and envelope.
+#     Phase A  scan the forecast for a cumulative-rain envelope over 2 or 3 days
+#              (primary envelopes); sowing date = day after the rain window; verified
+#              on that day against OBSERVED rain over the same window and envelope.
 #     Phase B  if verification fails on day D, re-analyse with observed + forecast rain:
-#                4 days 40-52 mm = observed D-3..D-1 + forecast D        -> sow D+1
-#                5 days 25-35 mm = observed D-3..D-1 + forecast D..D+1   -> sow D+2
+#                4-day envelope = observed D-3..D-1 + forecast D        -> sow D+1
+#                5-day envelope = observed D-3..D-1 + forecast D..D+1   -> sow D+2
 #              a failed 4-day fallback may still try the 5-day fallback; a failed
 #              5-day fallback ends the chain (normal scanning resumes).
+#     Envelope values (mm), chosen with HYBRID_ENVELOPES (see HYBRID_ENVELOPE_SETS):
+#                                 2 days   3 days   4 days   5 days
+#       recalibrated (default)    30-50    25-45    35-55    45-55
+#       published                 32-34    30-45    40-52    25-35
+#     'recalibrated': December 2026 search of 1,107 triggers on AgERA5 rain with the
+#     IMERG drizzle correction, GEFS-based forecasts and APSIM maize, 1991-2023
+#     (66 seasons x 10 forecast realisations, leave-one-year-out). The 2 mm wide
+#     published 2-day envelope left about 1 season in 10 without a sowing alert;
+#     the 20 mm wide envelopes keep the share of good sowing days and almost always
+#     give an alert. 'published' reproduces the AfricaTEK 2026 runs and decision logs.
 #
 #   daily   (paper baseline, single-day threshold rule from iteration 4 backup)
 #     every day in the window must reach the threshold:
@@ -37,20 +45,44 @@ from config import SIMULATION_CONFIG
 
 logger = logging.getLogger(__name__)
 
-HYBRID_PRIMARY = {
-    '32-34mm_2days': {'min_mm': 32.0, 'max_mm': 34.0, 'days': 2},
-    '30-45mm_3days': {'min_mm': 30.0, 'max_mm': 45.0, 'days': 3},
+HYBRID_ENVELOPE_SETS = {            # days: (min_mm, max_mm)
+    'recalibrated': {2: (30.0, 50.0), 3: (25.0, 45.0), 4: (35.0, 55.0), 5: (45.0, 55.0)},
+    'published': {2: (32.0, 34.0), 3: (30.0, 45.0), 4: (40.0, 52.0), 5: (25.0, 35.0)},
 }
-HYBRID_FALLBACK = {
-    '40-52mm_4days': {'min_mm': 40.0, 'max_mm': 52.0, 'days': 4, 'forecast_days': 1},
-    '25-35mm_5days': {'min_mm': 25.0, 'max_mm': 35.0, 'days': 5, 'forecast_days': 2},
-}
+
+
+def hybrid_envelopes(spec):
+    """(primary, fallback) envelope tables from a set name in HYBRID_ENVELOPE_SETS or an explicit
+    spec '2:LO-HI,3:LO-HI,4:LO-HI,5:LO-HI' (mm)."""
+    spec = (spec or 'recalibrated').strip()
+    if spec in HYBRID_ENVELOPE_SETS:
+        env = HYBRID_ENVELOPE_SETS[spec]
+    else:
+        try:
+            env = {int(k): tuple(float(x) for x in v.split('-'))
+                   for k, v in (part.split(':') for part in spec.split(','))}
+        except ValueError:
+            raise ValueError(f"HYBRID_ENVELOPES '{spec}': use one of {sorted(HYBRID_ENVELOPE_SETS)} "
+                             f"or '2:LO-HI,3:LO-HI,4:LO-HI,5:LO-HI'")
+        if sorted(env) != [2, 3, 4, 5] or any(lo > hi for lo, hi in env.values()):
+            raise ValueError(f"HYBRID_ENVELOPES '{spec}' needs a LO-HI range for 2, 3, 4 and 5 days")
+    name = lambda n: f"{env[n][0]:g}-{env[n][1]:g}mm_{n}days"
+    primary = {name(n): {'min_mm': env[n][0], 'max_mm': env[n][1], 'days': n} for n in (2, 3)}
+    fallback = {name(n): {'min_mm': env[n][0], 'max_mm': env[n][1], 'days': n,
+                          'forecast_days': n - OBSERVED_DAYS_IN_FALLBACK} for n in (4, 5)}
+    return primary, fallback
+
+
+OBSERVED_DAYS_IN_FALLBACK = 3
+HYBRID_PRIMARY, HYBRID_FALLBACK = hybrid_envelopes(SIMULATION_CONFIG.get('hybrid_envelopes'))
+FALLBACK_4DAY, FALLBACK_5DAY = HYBRID_FALLBACK          # the fallback chain, in order
+import config as _config                                  # sowing messages for the envelopes in use
+_config._hybrid_templates(HYBRID_PRIMARY, HYBRID_FALLBACK)
 DAILY_PATTERNS = {
     '18mm_2days': {'mm': 18.0, 'days': 2},
     '10mm_3days': {'mm': 10.0, 'days': 3},
     '5mm_5days': {'mm': 5.0, 'days': 5},
 }
-OBSERVED_DAYS_IN_FALLBACK = 3
 
 _CSV_CACHE = {}
 
@@ -297,9 +329,9 @@ class TriggerEngine:
 
         if self.strategy == 'hybrid':
             if name in HYBRID_PRIMARY:
-                candidates = ['40-52mm_4days', '25-35mm_5days']
-            elif name == '40-52mm_4days':
-                candidates = ['25-35mm_5days']
+                candidates = [FALLBACK_4DAY, FALLBACK_5DAY]
+            elif name == FALLBACK_4DAY:
+                candidates = [FALLBACK_5DAY]
             else:
                 logger.info(f"RE-ANALYSIS: {name} was the last fallback, chain ends")
                 return None

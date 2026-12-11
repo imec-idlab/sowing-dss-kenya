@@ -88,6 +88,9 @@ SIMULATION_CONFIG = {
     # 'hybrid' = multi-day rainfall envelopes (paper method)
     # 'daily'  = single-threshold daily rule (paper baseline)
     'trigger_strategy': os.environ.get('TRIGGER_STRATEGY', 'hybrid').lower(),
+    # Hybrid envelopes: 'recalibrated' (default, Dec 2026 trigger search), 'published'
+    # (AfricaTEK 2026 values, reproduces the v2 decision logs) or '2:LO-HI,3:LO-HI,4:LO-HI,5:LO-HI'
+    'hybrid_envelopes': os.environ.get('HYBRID_ENVELOPES', 'recalibrated'),
     # Only one open sowing recommendation at a time (no new alert while another
     # alert is pending verification or a crop is growing).  Applied to both strategies.
     'one_active_alert': os.environ.get('ONE_ACTIVE_ALERT', '1') == '1',
@@ -128,11 +131,7 @@ PHENOLOGY_STAGES = {
 }
 
 SMS_TEMPLATES = {
-    # hybrid
-    '32-34mm_2days': "Favorable sowing conditions expected, prepare to sow on: {date}",
-    '30-45mm_3days': "Favorable sowing conditions expected, prepare to sow on: {date}",
-    '40-52mm_4days': "New opportunity: favorable sowing conditions expected, prepare to sow on: {date}",
-    '25-35mm_5days': "New opportunity: favorable sowing conditions expected, prepare to sow on: {date}",
+    # hybrid: '<min>-<max>mm_<days>days' for the envelopes in use (added below)
     # daily baseline
     '18mm_2days': "Favorable sowing conditions expected, prepare to sow on: {date}",
     '10mm_3days': "Favorable sowing conditions expected, prepare to sow on: {date}",
@@ -140,3 +139,11 @@ SMS_TEMPLATES = {
     'sowing_confirmation': "Congratulations you can start sowing today.",
     'verification_failed': "DO NOT SOW TODAY - {date}. Rain conditions not met. Looking for new sowing date.",
 }
+
+
+def _hybrid_templates(primary, fallback):
+    """Message for every hybrid envelope in use: primary (2, 3 days) and fallback (4, 5 days)."""
+    for name in primary:
+        SMS_TEMPLATES.setdefault(name, "Favorable sowing conditions expected, prepare to sow on: {date}")
+    for name in fallback:
+        SMS_TEMPLATES.setdefault(name, "New opportunity: favorable sowing conditions expected, prepare to sow on: {date}")

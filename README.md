@@ -17,6 +17,23 @@ advantage over a daily rainfall threshold.
 | Decision engine | as published | fixed verification and fallback logic, APSIM outcome simulation and configuration; optional planting windows |
 | Evaluation | 2023–2024, hybrid trigger | February 2024 – December 2025, hybrid trigger and daily threshold on identical inputs, plus runs on uncorrected weather and without planting windows |
 | Sensor data | webhook from the Libelium cloud | also pulled from the IRIS360 public API (`iris360/`) |
+| Hybrid envelopes | 32-34 mm / 2 d, 30-45 mm / 3 d; fallbacks 40-52 mm / 4 d, 25-35 mm / 5 d | recalibrated (Dec 2026, default): 30-50 mm / 2 d, 25-45 mm / 3 d; fallbacks 35-55 mm / 4 d, 45-55 mm / 5 d. `HYBRID_ENVELOPES=published` restores the published values |
+
+### Hybrid envelopes (December 2026)
+
+The envelopes were searched again on AgERA5 rainfall with an IMERG drizzle correction, with forecasts that
+carry real GEFSv12 forecast errors and APSIM maize yields, over 1991-2023 (66 seasons, 10 forecast realisations,
+1,107 candidate triggers, leave-one-year-out cross-validation). The published 2-day envelope (32-34 mm) is
+2 mm wide and left about 1 season in 10 without a sowing alert; the recalibrated envelopes are 20 mm wide.
+
+| Hybrid envelopes | Seasons with a good sowing day | False starts | Seasons with no sowing alert |
+| --- | --- | --- | --- |
+| recalibrated (default) | 54.7 % (50.5 % cross-validated) | 5.8 % | 4.8 % |
+| published | 54.1 % | 6.8 % | 10.5 % |
+
+A good sowing day yields at least 90 % of the season's best sowing day, with no 7-day dry spell in the 20 days
+after sowing. `HYBRID_ENVELOPES` also accepts explicit values, e.g. `2:30-50,3:25-45,4:35-55,5:45-55`.
+`dss/run_experiments.sh` keeps the published envelopes so it reproduces `decision_logs/2024_2025`.
 
 ## Structure
 

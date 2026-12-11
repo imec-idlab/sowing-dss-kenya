@@ -20,7 +20,8 @@ os.makedirs(OUT, exist_ok=True)
 RUNS = os.path.expanduser('~/apsim_project/runs')
 PIPE = os.path.expanduser('~/apsim_project/weather_pipeline')
 DATA = os.path.expanduser('~/apsim_project/it4/data/pipeline_2024_2025')
-ENV = {'30-45mm_3days': (30, 45), '32-34mm_2days': (32, 34), '40-52mm_4days': (40, 52), '25-35mm_5days': (25, 35)}
+ENV = {'30-45mm_3days': (30, 45), '32-34mm_2days': (32, 34), '40-52mm_4days': (40, 52), '25-35mm_5days': (25, 35),   # published
+       '30-50mm_2days': (30, 50), '25-45mm_3days': (25, 45), '35-55mm_4days': (35, 55), '45-55mm_5days': (45, 55)}   # recalibrated
 SEASONS = [('Long rains 2024', '2024-03-01', '2024-05-31'), ('Short rains 2024', '2024-10-01', '2024-12-31'),
            ('Long rains 2025', '2025-03-01', '2025-05-31'), ('Short rains 2025', '2025-10-01', '2025-12-31')]
 RUNSETS = {'main': ('v2_hybrid', 'v2_daily'), 'uncorrected': ('v2raw_hybrid', 'v2raw_daily'),
