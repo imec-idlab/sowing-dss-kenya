@@ -5,8 +5,9 @@ Kenya Integrated in a Simulation Environment"**. The published version is on `ma
 unchanged so that the paper can be reproduced.
 
 Version 2 fixes the decision engine, replaces the synthetic forecast with real archived forecasts, and
-corrects the gridded weather against the on-farm sensor node. With these inputs the hybrid trigger showed no
-advantage over a daily rainfall threshold.
+corrects the gridded weather against the on-farm sensor node. Over 66 simulated seasons (1991–2023), the hybrid
+trigger with the recalibrated envelopes gave 5.8 % false starts, 1.8 % crop failures and 4.8 % of seasons without a
+confirmed sowing, against 16.4 %, 8.6 % and 60.2 % for a daily rainfall threshold (see `replay/`).
 
 ## What changed since v1
 
@@ -15,7 +16,7 @@ advantage over a daily rainfall threshold.
 | Forecasts | synthetic, created by inflating observed rainfall | archived Open-Meteo forecasts, by lead time 0–4 days, as issued on each day |
 | Observed weather | ERA5-based, uncorrected | Open-Meteo archive bias-corrected against the Siaya node (temperature and humidity additive, rainfall LOCI), checked by blocked cross-validation |
 | Decision engine | as published | fixed verification and fallback logic, APSIM outcome simulation and configuration; optional planting windows |
-| Evaluation | 2023–2024, hybrid trigger | February 2024 – December 2025, hybrid trigger and daily threshold on identical inputs, plus runs on uncorrected weather and without planting windows |
+| Evaluation | 2023–2024, hybrid trigger | long-term replay 1991–2023 on AgERA5 rainfall (66 seasons, 10 forecast realisations, `replay/`); February 2024 – December 2025, hybrid trigger and daily threshold on identical inputs, plus runs on uncorrected weather and without planting windows |
 | Sensor data | webhook from the Libelium cloud | also pulled from the IRIS360 public API (`iris360/`) |
 | Hybrid envelopes | 32-34 mm / 2 d, 30-45 mm / 3 d; fallbacks 40-52 mm / 4 d, 25-35 mm / 5 d | recalibrated (Dec 2026, default): 30-50 mm / 2 d, 25-45 mm / 3 d; fallbacks 35-55 mm / 4 d, 45-55 mm / 5 d. `HYBRID_ENVELOPES=published` restores the published values |
 
